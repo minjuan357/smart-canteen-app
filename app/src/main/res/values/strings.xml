@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ★ 按要求替换为“姓名+学号”，例如：张三20210001 -->
+    <string name="app_name">开璐瑶2024110411</string>
+    <string name="app_subtitle">智慧校园食堂点餐</string>
+</resources>
