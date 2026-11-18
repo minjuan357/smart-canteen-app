@@ -20,7 +20,7 @@ SmartCanteen-APP/
 │   ├── core/          网络层 / 数据模型 / 本地存储 / 全局配置
 │   ├── navigation/    Navigation 路由与登录守卫
 │   ├── theme/         Material 3 主题与三端配色
-│   └── feature/       按模块划分的界面（login / student / merchant / admin / rider / common）
+│   └── feature/       按模块划分的界面（login / student / merchant / admin / delivery / common）
 ├── docs/              项目计划书 / 团队分工 / 需求设计测试文档
 └── gradle/            version catalog（依赖版本统一管理）
 ```
@@ -31,7 +31,7 @@ SmartCanteen-APP/
 - [ ] M1 网络与登录
 - [ ] M2 学生端主线
 - [ ] M3 商家端
-- [ ] M4 管理与骑手端
+- [ ] M4 管理与校园配送端（勤工助学 + 跑腿费担保交易）
 - [ ] M5 测试与定稿
 
 详见 `docs/项目计划书.md` 与 `docs/团队分工.md`。

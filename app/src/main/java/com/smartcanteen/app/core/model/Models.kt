@@ -84,18 +84,21 @@ data class CartUpdateDTO(val quantity: Int)
 data class OrderItemDTO(val dishId: Long, val quantity: Int)
 
 data class OrderCreateDTO(
-    val deliveryType: Int,                 // 0 自取 / 1 配送
+    val deliveryType: Int,                 // 0 自取 / 1 配送（堂食用取值待后端确认，UI 先按 0 自取处理）
     val items: List<OrderItemDTO>,
-    val couponId: Long? = null
+    val couponId: Long? = null,
+    val deliveryLocation: String? = null   // 配送单填写：宿舍楼/图书馆/教学楼（可自定义楼栋）
 )
 
 data class OrderCreateVO(
     val orderId: Long? = null,
     val orderNo: String? = null,
-    val pickupCode: String? = null,        // 自取单取餐码，配送单为 null
+    val pickupCode: String? = null,        // 自取单取餐码，配送单为 null（后端已修复空值 bug）
     val totalAmount: Double? = null,
     val discountAmount: Double? = null,
-    val payAmount: Double? = null,
+    val payAmount: Double? = null,         // 实付金额（含跑腿费）
+    val deliveryFee: Double? = null,       // 跑腿费（担保交易，送达后结算给配送员）
+    val deliveryLocation: String? = null,  // 校内送达地点
     val deliveryType: Int? = null
 )
 
@@ -118,7 +121,9 @@ data class OrderVO(
     val totalAmount: Double? = null,
     val discountAmount: Double? = null,
     val payAmount: Double? = null,
-    val pickupCode: String? = null,
+    val deliveryFee: Double? = null,       // 跑腿费（担保交易）
+    val pickupCode: String? = null,        // 配送单为 null
+    val deliveryLocation: String? = null,  // 校内送达地点（配送单展示）
     val status: Int? = null,               // 0 待处理 / 1 已完成 / 2 已取消
     val deliveryType: Int? = null,         // 0 自取 / 1 配送
     val riderId: Long? = null,
@@ -144,3 +149,34 @@ data class WalletRecordVO(
 )
 
 data class WalletTopUpDTO(val amount: Double)
+
+// ==================== 校园配送员（勤工助学，原"骑手"） ====================
+
+/** 配送员档案 VO（管理端列表 / 配送员端 /me 通用） */
+data class RiderVO(
+    val id: Long? = null,
+    val userId: Long? = null,
+    val username: String? = null,
+    val name: String? = null,
+    val phone: String? = null,
+    val status: Int? = null,               // 0 停用 / 1 在岗
+    val createTime: String? = null
+)
+
+data class RiderSaveDTO(
+    val username: String,
+    val password: String,
+    val name: String,
+    val phone: String? = null
+)
+
+data class RiderUpdateDTO(
+    val name: String? = null,
+    val phone: String? = null,
+    val status: Int                        // 0 停用 / 1 在岗
+)
+
+data class RiderAssignDTO(
+    val orderId: Long,
+    val riderId: Long
+)

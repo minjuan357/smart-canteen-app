@@ -78,4 +78,56 @@ interface CanteenApi {
 
     @POST("api/wallet/recharge")
     suspend fun walletRecharge(@Body req: WalletTopUpDTO): ApiEnvelope<Unit>
+
+    // ---------- 校园配送员端（勤工助学，ROLE_RIDER） ----------
+    /** 当前配送员档案 */
+    @GET("api/rider/me")
+    suspend fun riderMe(): ApiEnvelope<RiderVO>
+
+    /** 抢单大厅：待分配的配送单（含送达地点 / 跑腿费） */
+    @GET("api/rider/orders/pending")
+    suspend fun riderPendingOrders(): ApiEnvelope<List<OrderVO>>
+
+    /** 我接的配送单 */
+    @GET("api/rider/orders/mine")
+    suspend fun riderMyOrders(): ApiEnvelope<List<OrderVO>>
+
+    /** 抢单（Redisson 锁 + 条件更新，并发只有一人成功） */
+    @POST("api/rider/orders/{orderId}/grab")
+    suspend fun riderGrab(@Path("orderId") orderId: Long): ApiEnvelope<Unit>
+
+    /** 确认送达（跑腿费结算到配送员校园钱包） */
+    @POST("api/rider/orders/{orderId}/deliver")
+    suspend fun riderDeliver(@Path("orderId") orderId: Long): ApiEnvelope<Unit>
+
+    // ---------- 管理端-校园配送员管理（仅 ADMIN） ----------
+    @GET("api/admin/rider/list")
+    suspend fun adminRiderList(
+        @Query("keyword") keyword: String? = null,
+        @Query("pageNum") pageNum: Int = 1,
+        @Query("pageSize") pageSize: Int = 10
+    ): ApiEnvelope<PageResult<RiderVO>>
+
+    @POST("api/admin/rider/create")
+    suspend fun adminRiderCreate(@Body req: RiderSaveDTO): ApiEnvelope<Unit>
+
+    @PUT("api/admin/rider/{id}")
+    suspend fun adminRiderUpdate(
+        @Path("id") id: Long,
+        @Body req: RiderUpdateDTO
+    ): ApiEnvelope<Unit>
+
+    /** 管理端待分配配送单 */
+    @GET("api/admin/rider/pending-orders")
+    suspend fun adminPendingOrders(
+        @Query("pageNum") pageNum: Int = 1,
+        @Query("pageSize") pageSize: Int = 10
+    ): ApiEnvelope<PageResult<OrderVO>>
+
+    /** 兜底指派（校验在岗） */
+    @POST("api/admin/rider/assign")
+    suspend fun adminRiderAssign(@Body req: RiderAssignDTO): ApiEnvelope<Unit>
+
+    @POST("api/admin/rider/{orderId}/deliver")
+    suspend fun adminRiderDeliver(@Path("orderId") orderId: Long): ApiEnvelope<Unit>
 }

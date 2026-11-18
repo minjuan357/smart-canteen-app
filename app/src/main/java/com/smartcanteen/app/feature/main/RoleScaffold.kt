@@ -31,7 +31,7 @@ fun RoleScaffold(
                 "STUDENT" -> listOf("首页", "点餐", "订单", "我的")
                 "MERCHANT" -> listOf("看板", "菜品", "统计", "我的")
                 "ADMIN" -> listOf("总览", "管理", "统计", "我的")
-                "RIDER" -> listOf("抢单", "配送", "消息", "我的")
+                "RIDER" -> listOf("抢单大厅", "我的配送", "消息", "我的")
                 else -> listOf("首页", "我的")
             }
         }
@@ -66,7 +66,7 @@ fun RoleScaffold(
                         "STUDENT" -> "学生端 · 点餐主线开发中（M2）"
                         "MERCHANT" -> "商家端 · 菜品与核销开发中（M3）"
                         "ADMIN" -> "管理端 · 统计与审核开发中（M4）"
-                        "RIDER" -> "骑手端 · 抢单与配送开发中（M4）"
+                        "RIDER" -> "校园配送员端（勤工助学）· 抢单大厅 / 跑腿费结算开发中（M4）"
                         else -> "模块开发中"
                     }
                 )
