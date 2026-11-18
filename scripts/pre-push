@@ -1,0 +1,17 @@
+#!/bin/sh
+# 本地兜底钩子：禁止任何直接 push 到 main，必须走 feature/* 分支 + PR
+# 安装方式：sh scripts/install-hooks.sh
+
+while read local_ref local_sha remote_ref remote_sha; do
+    case "$remote_ref" in
+        refs/heads/main)
+            echo ""
+            echo "!!! 禁止直接 push 到 main，请从 feature/* 分支提交 PR 合并。"
+            echo "    （真正的强制规则在 Gitee 网页端「保护分支」中配置）"
+            echo ""
+            exit 1
+            ;;
+    esac
+done
+
+exit 0
