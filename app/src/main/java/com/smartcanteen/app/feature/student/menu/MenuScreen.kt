@@ -22,11 +22,13 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
 import com.smartcanteen.app.core.model.DishVO
 import com.smartcanteen.app.core.network.AppContainer
-import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MenuScreen(container: AppContainer) {
+fun MenuScreen(
+    container: AppContainer,
+    onOpenCart: () -> Unit = {}
+) {
     val vm: MenuViewModel = viewModel(
         factory = object : ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")
@@ -38,9 +40,15 @@ fun MenuScreen(container: AppContainer) {
     var keywordInput by remember { mutableStateOf("") }
     var selectedDish by remember { mutableStateOf<DishVO?>(null) }
     val snackbarHostState = remember { SnackbarHostState() }
-    val scope = rememberCoroutineScope()
+    val addResult by vm.addResult.collectAsState()
 
     LaunchedEffect(Unit) { vm.load() }
+    LaunchedEffect(addResult) {
+        addResult?.let {
+            snackbarHostState.showSnackbar(it)
+            vm.clearAddResult()
+        }
+    }
 
     Scaffold(snackbarHost = { SnackbarHost(snackbarHostState) }) { padding ->
         Column(
@@ -66,6 +74,10 @@ fun MenuScreen(container: AppContainer) {
                 Spacer(Modifier.width(8.dp))
                 TextButton(onClick = { showHot = !showHot }) {
                     Text(if (showHot) "全部菜品" else "热销榜")
+                }
+                Spacer(Modifier.width(8.dp))
+                TextButton(onClick = onOpenCart) {
+                    Text("🛒购物车")
                 }
             }
 
@@ -142,9 +154,7 @@ fun MenuScreen(container: AppContainer) {
                 Spacer(Modifier.height(16.dp))
                 Button(
                     onClick = {
-                        scope.launch {
-                            snackbarHostState.showSnackbar("已加入购物车（购物车功能开发中）")
-                        }
+                        dish.id?.let { vm.addToCart(it, 1) }
                         selectedDish = null
                     },
                     modifier = Modifier.fillMaxWidth()

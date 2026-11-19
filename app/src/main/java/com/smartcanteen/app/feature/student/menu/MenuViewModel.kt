@@ -2,6 +2,7 @@ package com.smartcanteen.app.feature.student.menu
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.smartcanteen.app.core.model.CartAddDTO
 import com.smartcanteen.app.core.model.DishVO
 import com.smartcanteen.app.core.model.SaleRankVO
 import com.smartcanteen.app.core.network.AppContainer
@@ -30,6 +31,9 @@ class MenuViewModel(private val container: AppContainer) : ViewModel() {
 
     private val _uiState = MutableStateFlow<MenuUiState>(MenuUiState.Loading)
     val uiState: StateFlow<MenuUiState> = _uiState.asStateFlow()
+
+    private val _addResult = MutableStateFlow<String?>(null)
+    val addResult: StateFlow<String?> = _addResult.asStateFlow()
 
     private var keyword: String = ""
     private var categoryId: Long? = null
@@ -77,5 +81,22 @@ class MenuViewModel(private val container: AppContainer) : ViewModel() {
     fun selectCategory(id: Long?) {
         categoryId = id
         load()
+    }
+
+    /** 真正写入购物车（B2 的加购改为调后端，串起 B3 下单流程） */
+    fun addToCart(dishId: Long, quantity: Int = 1) {
+        viewModelScope.launch {
+            when (val result = safeApiCall {
+                container.api.cartAdd(CartAddDTO(dishId, quantity))
+            }) {
+                is UiResult.Success -> _addResult.value = "已加入购物车"
+                is UiResult.Error -> _addResult.value = "加入失败：${result.message}"
+                UiResult.Loading -> Unit
+            }
+        }
+    }
+
+    fun clearAddResult() {
+        _addResult.value = null
     }
 }
