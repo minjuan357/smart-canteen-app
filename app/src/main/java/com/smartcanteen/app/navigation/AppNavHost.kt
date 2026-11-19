@@ -16,6 +16,7 @@ import com.smartcanteen.app.core.network.AppContainer
 import com.smartcanteen.app.feature.login.LoginScreen
 import com.smartcanteen.app.feature.login.RegisterScreen
 import com.smartcanteen.app.feature.main.RoleScaffold
+import com.smartcanteen.app.feature.student.StudentScaffold
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
 
@@ -84,7 +85,7 @@ fun AppNavHost(container: AppContainer) {
         }
 
         composable(Route.STUDENT) {
-            RoleScaffold("STUDENT", container, onLogout = logout)
+            StudentScaffold(container = container, onLogout = logout)
         }
 
         composable(Route.MERCHANT) {
