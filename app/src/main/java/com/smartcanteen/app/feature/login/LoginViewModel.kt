@@ -34,8 +34,8 @@ class LoginViewModel(private val container: AppContainer) : ViewModel() {
             _uiState.value = LoginUiState.Loading
             when (val result = safeApiCall { container.api.login(LoginRequest(username, password)) }) {
                 is UiResult.Success -> {
-                    val login = result.data.data
-                    if (login == null || login.token.isNullOrBlank()) {
+                    val login = result.data
+                    if (login.token.isNullOrBlank()) {
                         _uiState.value = LoginUiState.Error("登录失败：未获取到有效凭证")
                         return@launch
                     }
