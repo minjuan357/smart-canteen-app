@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.rememberCoroutineScope
@@ -17,6 +18,7 @@ import com.smartcanteen.app.feature.login.LoginScreen
 import com.smartcanteen.app.feature.login.RegisterScreen
 import com.smartcanteen.app.feature.main.RoleScaffold
 import com.smartcanteen.app.feature.student.StudentScaffold
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
 
@@ -56,6 +58,13 @@ fun AppNavHost(container: AppContainer) {
             navController.navigate(Route.LOGIN) {
                 popUpTo(navController.graph.startDestinationId) { inclusive = true }
             }
+        }
+    }
+
+    // token 失效（HTTP 401）时由网络层发事件：清会话 + 跳登录页（A3 验收项）
+    LaunchedEffect(Unit) {
+        container.unauthorizedEvents.collectLatest {
+            logout()
         }
     }
 
