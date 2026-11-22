@@ -2,11 +2,13 @@ package com.smartcanteen.app.theme
 
 import android.app.Activity
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 
@@ -16,11 +18,7 @@ fun SmartCanteenTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit
 ) {
-    val colorScheme = if (darkTheme) {
-        darkColorScheme()
-    } else {
-        lightColorScheme(primary = StudentPrimary)
-    }
+    val colorScheme = roleColorScheme("STUDENT", darkTheme)
 
     val view = LocalView.current
     if (!view.isInEditMode) {
@@ -36,15 +34,53 @@ fun SmartCanteenTheme(
 
 /** 按角色切换主题色（结算/主界面按角色注入） */
 @Composable
-fun RoleTheme(role: String, content: @Composable () -> Unit) {
-    val primary = when (role) {
-        "MERCHANT" -> MerchantPrimary
-        "ADMIN" -> AdminPrimary
-        "RIDER" -> RiderPrimary
-        else -> StudentPrimary
+fun RoleTheme(
+    role: String,
+    darkTheme: Boolean = isSystemInDarkTheme(),
+    content: @Composable () -> Unit
+) {
+    val view = LocalView.current
+    if (!view.isInEditMode) {
+        SideEffect {
+            val window = (view.context as Activity).window
+            WindowCompat.getInsetsController(window, view).apply {
+                isAppearanceLightStatusBars = !darkTheme
+                isAppearanceLightNavigationBars = !darkTheme
+            }
+        }
     }
+
     MaterialTheme(
-        colorScheme = lightColorScheme(primary = primary),
+        colorScheme = roleColorScheme(role, darkTheme),
         content = content
     )
+}
+
+private fun roleColorScheme(role: String, darkTheme: Boolean): ColorScheme {
+    val palette = rolePalette(role)
+    return if (darkTheme) {
+        darkColorScheme(
+            primary = palette.primaryDark,
+            onPrimary = Color(0xFF1B1B1F),
+            primaryContainer = palette.primaryContainerDark,
+            onPrimaryContainer = Color.White,
+            secondary = palette.primaryDark,
+            secondaryContainer = palette.primaryContainerDark,
+            background = Color(0xFF121316),
+            surface = Color(0xFF1B1C20),
+            surfaceVariant = Color(0xFF282A30)
+        )
+    } else {
+        lightColorScheme(
+            primary = palette.primary,
+            onPrimary = Color.White,
+            primaryContainer = palette.primaryContainer,
+            onPrimaryContainer = palette.primary,
+            secondary = palette.secondary,
+            secondaryContainer = palette.secondaryContainer,
+            background = palette.background,
+            surface = Color.White,
+            surfaceVariant = palette.surfaceVariant
+        )
+    }
 }
