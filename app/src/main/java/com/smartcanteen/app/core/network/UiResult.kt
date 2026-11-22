@@ -9,10 +9,15 @@ sealed interface UiResult<out T> {
     data class Error(val message: String, val code: Int? = null) : UiResult<Nothing>
 }
 
-/** 把后端统一返回体转换为 UI 状态 */
+/**
+ * 把后端统一返回体转换为 UI 状态。
+ * 只以 code==200 判定成功：写接口（加购/删除/下单/取消等）data 为 null，
+ * 若再要求 data!=null 会把成功误判为失败。
+ */
+@Suppress("UNCHECKED_CAST")
 fun <T> ApiEnvelope<T>.toUiResult(): UiResult<T> {
-    return if (code == 200 && data != null) {
-        UiResult.Success(data)
+    return if (code == 200) {
+        UiResult.Success(data as T) // 写接口 data 为 null，调用方不使用该值，安全
     } else {
         UiResult.Error(message ?: "请求失败", code)
     }

@@ -14,9 +14,10 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.smartcanteen.app.core.network.AppContainer
-import com.smartcanteen.app.feature.common.PlaceholderScreen
 import com.smartcanteen.app.feature.login.LoginScreen
+import com.smartcanteen.app.feature.login.RegisterScreen
 import com.smartcanteen.app.feature.main.RoleScaffold
+import com.smartcanteen.app.feature.student.StudentScaffold
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
@@ -81,11 +82,19 @@ fun AppNavHost(container: AppContainer) {
         }
 
         composable(Route.REGISTER) {
-            PlaceholderScreen("注册", "M1 注册页开发中（可先用演示账号登录）")
+            RegisterScreen(
+                container = container,
+                onRegisterSuccess = { role ->
+                    navController.navigate(roleDestination(role)) {
+                        popUpTo(Route.LOGIN) { inclusive = true }
+                    }
+                },
+                onNavigateBack = { navController.popBackStack() }
+            )
         }
 
         composable(Route.STUDENT) {
-            RoleScaffold("STUDENT", container, onLogout = logout)
+            StudentScaffold(container = container, onLogout = logout)
         }
 
         composable(Route.MERCHANT) {
