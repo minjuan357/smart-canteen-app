@@ -4,23 +4,25 @@
 
 ## CORS 配置
 
-`src/main/java/com/smartcanteen/config/CorsConfig.java` 提供全局 `CorsConfigurationSource`。
+`src/main/java/com/canteen/config/CorsConfig.java` 提供全局 `CorsConfigurationSource`，包名已与原工程启动类 `com.canteen.CanteenApplication` 对齐，复制到原工程同名目录即可被组件扫描加载。
 
-使用时将文件复制到原后端工程，并确认 Spring Security 配置启用了 CORS：
+原工程使用 Spring Boot 2.7 + Spring Security 5.7，需在 `SecurityConfig` 中启用该配置源：
 
 ```java
-http.cors(cors -> cors.configurationSource(corsConfigurationSource()));
+private final CorsConfigurationSource corsConfigurationSource;
+
+http
+    .cors().configurationSource(corsConfigurationSource).and()
+    .csrf().disable();
 ```
 
-可通过 `application.yml` 覆盖允许的来源：
+可通过 `application.yml` 或 `application-mobile.yml` 覆盖允许的来源：
 
 ```yaml
 app:
   cors:
     allowed-origins: http://localhost:5173,http://127.0.0.1:5173,http://10.0.2.2
 ```
-
-若原后端包名不是 `com.smartcanteen.config`，复制时同步修改 `package` 声明。
 
 ## 移动端访问配置
 
@@ -37,8 +39,7 @@ java -jar app.jar --spring.profiles.active=mobile
 - `server.address: 0.0.0.0`：允许模拟器和局域网真机访问；
 - `server.port: 8080`：与 Android 端 `AppConfig.BASE_URL` 保持一致；
 - `app.cors.allowed-origins`：允许 Web 管理端和 Android 模拟器来源；
-- 数据库名沿用原系统 `canteen`，与 `schema.sql` 保持一致；
-- `DB_URL`、`DB_USERNAME`、`DB_PASSWORD`、`REDIS_HOST` 等环境变量：避免把数据库密码写入仓库。
+- 不覆盖数据库与 Redis 配置，继续使用原 `application.yml` 中的 `canteen` 库配置，避免 profile 把数据库密码覆盖为空。
 
 Android 模拟器保持 `http://10.0.2.2:8080/`；真机改为电脑的局域网 IP，例如 `http://192.168.1.20:8080/`。
 
@@ -50,9 +51,9 @@ Android 模拟器保持 `http://10.0.2.2:8080/`；真机改为电脑的局域网
 
 1. `sql/schema.sql`
 2. `sql/init_data.sql`
-3. `sql/patch_enhancements.sql`
+3. `sql/patch_rider.sql`
 4. `sql/patch_message_complaint.sql`
-5. `sql/patch_rider.sql`
+5. `sql/patch_enhancements.sql`
 6. 本仓库 `sql/demo_data.sql`
 
 导入方式：
