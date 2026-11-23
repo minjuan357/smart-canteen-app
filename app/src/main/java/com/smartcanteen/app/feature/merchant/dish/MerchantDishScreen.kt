@@ -13,6 +13,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -20,13 +23,18 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.smartcanteen.app.feature.common.EmptyStateCard
@@ -49,7 +57,12 @@ fun MerchantDishScreen(
     ) {
         SectionHeader(
             title = "菜品管理",
-            subtitle = "当前为演示数据，后端接入后保持相同交互"
+            subtitle = "当前为演示数据，后端接入后保持相同交互",
+            trailing = {
+                Button(onClick = viewModel::startCreateDish) {
+                    Text("新增菜品")
+                }
+            }
         )
 
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -103,6 +116,7 @@ fun MerchantDishScreen(
                 items(state.dishes, key = { it.id }) { dish ->
                     MerchantDishCard(
                         dish = dish,
+                        onEdit = { viewModel.startEditDish(dish) },
                         onShelfChange = { viewModel.setOnShelf(dish.id, it) },
                         onStockChange = { delta ->
                             viewModel.changeStock(dish.id, dish.dailyStock, delta)
@@ -112,11 +126,20 @@ fun MerchantDishScreen(
             }
         }
     }
+
+    state.editorTarget?.let { target ->
+        MerchantDishEditorDialog(
+            target = target,
+            onDismiss = viewModel::dismissDishEditor,
+            onSave = viewModel::saveDish
+        )
+    }
 }
 
 @Composable
 private fun MerchantDishCard(
     dish: MerchantDish,
+    onEdit: () -> Unit,
     onShelfChange: (Boolean) -> Unit,
     onStockChange: (Int) -> Unit
 ) {
@@ -143,6 +166,9 @@ private fun MerchantDishCard(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
+                }
+                TextButton(onClick = onEdit) {
+                    Text("编辑")
                 }
                 StatusPill(
                     text = if (dish.isOnShelf) "出售中" else "已下架",
@@ -209,4 +235,106 @@ private fun MerchantDishCard(
             }
         }
     }
+}
+
+@Composable
+private fun MerchantDishEditorDialog(
+    target: MerchantDishEditorTarget,
+    onDismiss: () -> Unit,
+    onSave: (MerchantDishDraft) -> Unit
+) {
+    val existing = (target as? MerchantDishEditorTarget.Edit)?.dish
+    var name by remember(target) { mutableStateOf(existing?.name.orEmpty()) }
+    var category by remember(target) { mutableStateOf(existing?.category.orEmpty()) }
+    var price by remember(target) {
+        mutableStateOf(existing?.price?.toString().orEmpty())
+    }
+    var stock by remember(target) {
+        mutableStateOf(existing?.dailyStock?.toString().orEmpty())
+    }
+
+    val parsedPrice = price.toDoubleOrNull()
+    val parsedStock = stock.toIntOrNull()
+    val canSave = name.isNotBlank() &&
+        category.isNotBlank() &&
+        parsedPrice != null &&
+        parsedPrice > 0.0 &&
+        parsedStock != null &&
+        parsedStock >= 0
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Text(if (existing == null) "新增菜品" else "编辑菜品")
+        },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                OutlinedTextField(
+                    value = name,
+                    onValueChange = { name = it },
+                    modifier = Modifier.fillMaxWidth(),
+                    label = { Text("菜品名称") },
+                    singleLine = true
+                )
+                OutlinedTextField(
+                    value = category,
+                    onValueChange = { category = it },
+                    modifier = Modifier.fillMaxWidth(),
+                    label = { Text("分类") },
+                    singleLine = true
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    OutlinedTextField(
+                        value = price,
+                        onValueChange = { price = it },
+                        modifier = Modifier.weight(1f),
+                        label = { Text("价格") },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
+                    )
+                    OutlinedTextField(
+                        value = stock,
+                        onValueChange = { stock = it },
+                        modifier = Modifier.weight(1f),
+                        label = { Text("每日限量") },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+                    )
+                }
+                if (!canSave && (name.isNotBlank() || price.isNotBlank() || stock.isNotBlank())) {
+                    Text(
+                        text = "请填写名称和分类，价格需大于 0，库存不能小于 0。",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(
+                onClick = {
+                    val savedPrice = parsedPrice
+                    val savedStock = parsedStock
+                    if (savedPrice != null && savedStock != null) {
+                        onSave(
+                            MerchantDishDraft(
+                                name = name,
+                                category = category,
+                                price = savedPrice,
+                                dailyStock = savedStock
+                            )
+                        )
+                    }
+                },
+                enabled = canSave
+            ) {
+                Text("保存")
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text("取消")
+            }
+        }
+    )
 }

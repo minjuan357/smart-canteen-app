@@ -19,6 +19,18 @@ data class MerchantDish(
     val isOnShelf: Boolean
 )
 
+data class MerchantDishDraft(
+    val name: String,
+    val category: String,
+    val price: Double,
+    val dailyStock: Int
+)
+
+sealed interface MerchantDishEditorTarget {
+    data object Create : MerchantDishEditorTarget
+    data class Edit(val dish: MerchantDish) : MerchantDishEditorTarget
+}
+
 enum class MerchantDishFilter(val label: String) {
     ALL("全部"),
     ON_SHELF("出售中"),
@@ -31,11 +43,14 @@ data class MerchantDishUiState(
     val filter: MerchantDishFilter = MerchantDishFilter.ALL,
     val totalCount: Int = 0,
     val onShelfCount: Int = 0,
-    val lowStockCount: Int = 0
+    val lowStockCount: Int = 0,
+    val editorTarget: MerchantDishEditorTarget? = null
 )
 
 interface MerchantDishRepository {
     val dishes: StateFlow<List<MerchantDish>>
+    fun addDish(draft: MerchantDishDraft): Long
+    fun updateDish(id: Long, draft: MerchantDishDraft)
     fun setOnShelf(id: Long, onShelf: Boolean)
     fun updateStock(id: Long, stock: Int)
 }
@@ -56,6 +71,39 @@ class InMemoryMerchantDishRepository : MerchantDishRepository {
     )
 
     override val dishes: StateFlow<List<MerchantDish>> = source
+
+    override fun addDish(draft: MerchantDishDraft): Long {
+        val id = (source.value.maxOfOrNull { it.id } ?: 0L) + 1L
+        source.update { dishes ->
+            dishes + MerchantDish(
+                id = id,
+                name = draft.name.trim(),
+                category = draft.category.trim(),
+                price = draft.price,
+                dailyStock = draft.dailyStock,
+                soldCount = 0,
+                isOnShelf = true
+            )
+        }
+        return id
+    }
+
+    override fun updateDish(id: Long, draft: MerchantDishDraft) {
+        source.update { dishes ->
+            dishes.map { dish ->
+                if (dish.id == id) {
+                    dish.copy(
+                        name = draft.name.trim(),
+                        category = draft.category.trim(),
+                        price = draft.price,
+                        dailyStock = draft.dailyStock
+                    )
+                } else {
+                    dish
+                }
+            }
+        }
+    }
 
     override fun setOnShelf(id: Long, onShelf: Boolean) {
         source.update { dishes ->
@@ -78,12 +126,14 @@ class MerchantDishViewModel(
 
     private val query = MutableStateFlow("")
     private val filter = MutableStateFlow(MerchantDishFilter.ALL)
+    private val editorTarget = MutableStateFlow<MerchantDishEditorTarget?>(null)
 
     val uiState: StateFlow<MerchantDishUiState> = combine(
         repository.dishes,
         query,
-        filter
-    ) { dishes, keyword, selectedFilter ->
+        filter,
+        editorTarget
+    ) { dishes, keyword, selectedFilter, editor ->
         val normalizedQuery = keyword.trim()
         val visibleDishes = dishes.filter { dish ->
             val matchesQuery = normalizedQuery.isBlank() ||
@@ -103,7 +153,8 @@ class MerchantDishViewModel(
             filter = selectedFilter,
             totalCount = dishes.size,
             onShelfCount = dishes.count { it.isOnShelf },
-            lowStockCount = dishes.count { it.dailyStock in 1..10 }
+            lowStockCount = dishes.count { it.dailyStock in 1..10 },
+            editorTarget = editor
         )
     }.stateIn(
         scope = viewModelScope,
@@ -121,6 +172,27 @@ class MerchantDishViewModel(
 
     fun setOnShelf(id: Long, onShelf: Boolean) {
         repository.setOnShelf(id, onShelf)
+    }
+
+    fun startCreateDish() {
+        editorTarget.value = MerchantDishEditorTarget.Create
+    }
+
+    fun startEditDish(dish: MerchantDish) {
+        editorTarget.value = MerchantDishEditorTarget.Edit(dish)
+    }
+
+    fun dismissDishEditor() {
+        editorTarget.value = null
+    }
+
+    fun saveDish(draft: MerchantDishDraft) {
+        when (val target = editorTarget.value) {
+            MerchantDishEditorTarget.Create -> repository.addDish(draft)
+            is MerchantDishEditorTarget.Edit -> repository.updateDish(target.dish.id, draft)
+            null -> return
+        }
+        editorTarget.value = null
     }
 
     fun changeStock(id: Long, currentStock: Int, delta: Int) {
