@@ -37,24 +37,36 @@ java -jar app.jar --spring.profiles.active=mobile
 - `server.address: 0.0.0.0`：允许模拟器和局域网真机访问；
 - `server.port: 8080`：与 Android 端 `AppConfig.BASE_URL` 保持一致；
 - `app.cors.allowed-origins`：允许 Web 管理端和 Android 模拟器来源；
+- 数据库名沿用原系统 `canteen`，与 `schema.sql` 保持一致；
 - `DB_URL`、`DB_USERNAME`、`DB_PASSWORD`、`REDIS_HOST` 等环境变量：避免把数据库密码写入仓库。
 
 Android 模拟器保持 `http://10.0.2.2:8080/`；真机改为电脑的局域网 IP，例如 `http://192.168.1.20:8080/`。
 
 ## SQL 演示数据
 
-根目录 `sql/demo_data.sql` 提供四端演示数据，包括：
+根目录 `sql/demo_data.sql` 是按原 Java 系统 `canteen` 库真实表结构编写的**增量演示补丁**，不执行 `TRUNCATE`，由原系统 `init_data.sql` 提供基础账号、食堂、档口和菜品数据。
 
-- 学生、商家、管理员、校园配送员四类账号；
-- 食堂、档口、分类和 4 道演示菜品；
-- 待抢单配送单、已完成配送单和自取单；
-- 2 元跑腿费担保交易与配送员流水 `type=4`；
-- 优惠券与钱包记录。
+执行顺序：
+
+1. `sql/schema.sql`
+2. `sql/init_data.sql`
+3. `sql/patch_enhancements.sql`
+4. `sql/patch_message_complaint.sql`
+5. `sql/patch_rider.sql`
+6. 本仓库 `sql/demo_data.sql`
 
 导入方式：
 
 ```bash
-mysql -u root -p smart_canteen < sql/demo_data.sql
+mysql -u root -p canteen < sql/demo_data.sql
 ```
 
-演示账号用户名为 `demo_student`、`demo_merchant`、`demo_admin`、`demo_rider`，密码为 `123456`。若原后端使用不同的密码编码器或表名字段，请以原工程为准调整脚本后再导入。
+本补丁补充：
+
+- 学生购物车与一张满减券；
+- 1 笔待抢单配送单、1 笔已送达配送单、1 笔自取单；
+- 配送单 `pickup_code` 为 `NULL`，自取单取餐码为 `A088`；
+- 2 元跑腿费担保交易，送达后生成配送员流水 `type=4`；
+- 学生、配送员、管理员的站内消息，以及一条待处理投诉。
+
+演示账号沿用原系统：`admin`、`merchant`、`merchant2`、`student`、`rider1`、`rider2`，密码统一为 `123456`。其中 `rider1` 在岗、`rider2` 停用，可用于管理端配送员状态演示。

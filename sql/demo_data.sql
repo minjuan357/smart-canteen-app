@@ -1,57 +1,129 @@
+USE canteen;
 SET NAMES utf8mb4;
-SET FOREIGN_KEY_CHECKS = 0;
 
-INSERT IGNORE INTO `canteen` (`id`, `name`, `status`) VALUES
-(9001, '第一食堂', 1),
-(9002, '第二食堂', 1);
+SET @student_id := (SELECT id FROM `user` WHERE username = 'student');
+SET @admin_id := (SELECT id FROM `user` WHERE username = 'admin');
+SET @rider_user_id := (SELECT id FROM `user` WHERE username = 'rider1');
+SET @rider_id := (SELECT id FROM rider WHERE user_id = @rider_user_id);
 
-INSERT IGNORE INTO `stall` (`id`, `name`, `canteen_id`, `status`) VALUES
-(9001, '风味小吃窗口', 9001, 1),
-(9002, '套餐窗口', 9002, 1);
+INSERT IGNORE INTO cart_item (user_id, dish_id, quantity)
+SELECT @student_id, id, 2 FROM dish WHERE id = 1;
 
-INSERT IGNORE INTO `dish_category` (`id`, `name`, `canteen_id`, `status`) VALUES
-(9001, '热销主食', 9001, 1),
-(9002, '营养套餐', 9002, 1);
+INSERT IGNORE INTO cart_item (user_id, dish_id, quantity)
+SELECT @student_id, id, 1 FROM dish WHERE id = 8;
 
-INSERT IGNORE INTO `dish` (`id`, `stall_id`, `canteen_id`, `category_id`, `name`, `description`, `price`, `image`, `daily_stock`, `is_limited`, `sale_count`, `status`, `avg_score`) VALUES
-(9001, 9001, 9001, 9001, '香辣鸡腿堡', '现烤鸡腿堡，微辣', 12.00, '/images/dish-9001.jpg', 50, 1, 128, 1, 4.8),
-(9002, 9001, 9001, 9001, '番茄鸡蛋面', '酸甜开胃，含鸡蛋', 10.00, '/images/dish-9002.jpg', 80, 1, 96, 1, 4.6),
-(9003, 9002, 9002, 9002, '红烧肉套餐', '红烧肉、青菜、米饭', 18.00, '/images/dish-9003.jpg', 30, 1, 75, 1, 4.9),
-(9004, 9002, 9002, 9002, '清蒸鱼套餐', '清蒸鱼、青菜、米饭', 20.00, '/images/dish-9004.jpg', 20, 1, 42, 1, 4.7);
+INSERT IGNORE INTO user_coupon (user_id, coupon_id, used)
+SELECT @student_id, id, 0 FROM coupon WHERE id = 2
+  AND NOT EXISTS (
+    SELECT 1 FROM user_coupon uc WHERE uc.user_id = @student_id AND uc.coupon_id = coupon.id
+  );
 
-INSERT IGNORE INTO `user` (`id`, `username`, `password`, `nickname`, `phone`, `role`, `status`) VALUES
-(9001, 'demo_student', '$2a$10$N.zmdr9k7uOCQb376NoUnuTJ8iAt6Z5EHsM8lE9lBOsl7iKTVKIUi', '演示学生', '13800009001', 'STUDENT', 1),
-(9002, 'demo_merchant', '$2a$10$N.zmdr9k7uOCQb376NoUnuTJ8iAt6Z5EHsM8lE9lBOsl7iKTVKIUi', '演示商家', '13800009002', 'MERCHANT', 1),
-(9003, 'demo_admin', '$2a$10$N.zmdr9k7uOCQb376NoUnuTJ8iAt6Z5EHsM8lE9lBOsl7iKTVKIUi', '演示管理员', '13800009003', 'ADMIN', 1),
-(9004, 'demo_rider', '$2a$10$N.zmdr9k7uOCQb376NoUnuTJ8iAt6Z5EHsM8lE9lBOsl7iKTVKIUi', '演示配送员', '13800009004', 'RIDER', 1);
+INSERT IGNORE INTO order_info (
+    order_no, user_id, stall_id, total_amount, discount_amount, pay_amount, delivery_fee,
+    pickup_code, status, delivery_type, rider_id, delivery_status, delivery_location, create_time
+) VALUES
+('CT20261123000001', @student_id, 2, 13.00, 0.00, 15.00, 2.00,
+ NULL, 0, 1, NULL, 0, '北区宿舍 3 栋 301', '2026-11-23 10:00:00'),
+('CT20261123000002', @student_id, 1, 12.00, 0.00, 14.00, 2.00,
+ NULL, 1, 1, @rider_id, 2, '图书馆一层阅览区', '2026-11-23 09:30:00'),
+('CT20261123000003', @student_id, 1, 13.00, 0.00, 13.00, 0.00,
+ 'A088', 0, 0, NULL, NULL, NULL, '2026-11-23 10:10:00');
 
-INSERT IGNORE INTO `rider` (`id`, `user_id`, `name`, `phone`, `status`, `create_time`) VALUES
-(9001, 9004, '演示配送员', '13800009004', 1, '2026-11-23 09:00:00');
+SET @order_pending := (SELECT id FROM order_info WHERE order_no = 'CT20261123000001');
+SET @order_delivered := (SELECT id FROM order_info WHERE order_no = 'CT20261123000002');
+SET @order_pickup := (SELECT id FROM order_info WHERE order_no = 'CT20261123000003');
 
-INSERT IGNORE INTO `wallet` (`id`, `user_id`, `balance`) VALUES
-(9001, 9001, 100.00),
-(9002, 9002, 0.00),
-(9003, 9003, 0.00),
-(9004, 9004, 20.00);
+INSERT INTO order_item (order_id, dish_id, dish_name, price, quantity, limited)
+SELECT @order_pending, id, '牛肉拉面', 13.00, 1, 0 FROM dish WHERE id = 8
+  AND NOT EXISTS (SELECT 1 FROM order_item oi WHERE oi.order_id = @order_pending AND oi.dish_id = dish.id);
 
-INSERT IGNORE INTO `wallet_record` (`id`, `user_id`, `amount`, `type`, `description`, `create_time`) VALUES
-(9001, 9001, 100.00, 1, '演示充值', '2026-11-23 09:05:00'),
-(9002, 9004, 2.00, 4, '跑腿费结算', '2026-11-23 09:30:00');
+INSERT INTO order_item (order_id, dish_id, dish_name, price, quantity, limited)
+SELECT @order_delivered, id, '宫保鸡丁', 12.00, 1, 0 FROM dish WHERE id = 1
+  AND NOT EXISTS (SELECT 1 FROM order_item oi WHERE oi.order_id = @order_delivered AND oi.dish_id = dish.id);
 
-INSERT IGNORE INTO `coupon` (`id`, `name`, `amount`, `min_amount`, `total`, `received`, `status`, `expire_time`) VALUES
-(9001, '新生优惠券', 3.00, 20.00, 100, 1, 1, '2026-12-31 23:59:59');
+INSERT INTO order_item (order_id, dish_id, dish_name, price, quantity, limited)
+SELECT @order_pickup, id, '辣椒炒肉', 11.00, 1, 0 FROM dish WHERE id = 2
+  AND NOT EXISTS (SELECT 1 FROM order_item oi WHERE oi.order_id = @order_pickup AND oi.dish_id = dish.id);
 
-INSERT IGNORE INTO `user_coupon` (`id`, `user_id`, `coupon_id`, `status`, `receive_time`) VALUES
-(9001, 9001, 9001, 0, '2026-11-23 09:10:00');
+INSERT INTO order_item (order_id, dish_id, dish_name, price, quantity, limited)
+SELECT @order_pickup, id, '米饭', 2.00, 1, 0 FROM dish WHERE id = 6
+  AND NOT EXISTS (SELECT 1 FROM order_item oi WHERE oi.order_id = @order_pickup AND oi.dish_id = dish.id);
 
-INSERT IGNORE INTO `orders` (`id`, `order_no`, `user_id`, `stall_id`, `total_amount`, `discount_amount`, `pay_amount`, `delivery_fee`, `pickup_code`, `delivery_location`, `status`, `delivery_type`, `rider_id`, `delivery_status`, `create_time`) VALUES
-(9101, 'DEMO202611230001', 9001, 9001, 12.00, 0.00, 14.00, 2.00, NULL, '北区宿舍3栋', 0, 1, NULL, 0, '2026-11-23 10:00:00'),
-(9102, 'DEMO202611230002', 9001, 9002, 18.00, 0.00, 20.00, 2.00, NULL, '图书馆一层', 1, 1, 9001, 2, '2026-11-23 10:05:00'),
-(9103, 'DEMO202611230003', 9001, 9001, 10.00, 0.00, 10.00, 0.00, 'A088', NULL, 0, 0, NULL, NULL, '2026-11-23 10:10:00');
+SET @student_recharge_logged := (
+    SELECT COUNT(*) FROM wallet_record WHERE ref_order_no = 'CT202611230000R' AND type = 1
+);
 
-INSERT IGNORE INTO `order_item` (`id`, `order_id`, `dish_id`, `dish_name`, `image`, `price`, `quantity`) VALUES
-(9201, 9101, 9001, '香辣鸡腿堡', '/images/dish-9001.jpg', 12.00, 1),
-(9202, 9102, 9003, '红烧肉套餐', '/images/dish-9003.jpg', 18.00, 1),
-(9203, 9103, 9002, '番茄鸡蛋面', '/images/dish-9002.jpg', 10.00, 1);
+INSERT INTO wallet_record (user_id, type, amount, ref_order_no, create_time)
+SELECT @student_id, 1, 100.00, 'CT202611230000R', '2026-11-23 08:50:00'
+WHERE @student_recharge_logged = 0;
 
-SET FOREIGN_KEY_CHECKS = 1;
+UPDATE `user` SET balance = balance + 100.00
+WHERE username = 'student' AND @student_recharge_logged = 0;
+
+SET @pending_charged := (
+    SELECT COUNT(*) FROM wallet_record WHERE ref_order_no = 'CT20261123000001' AND type = 2
+);
+
+INSERT INTO wallet_record (user_id, type, amount, ref_order_no, create_time)
+SELECT @student_id, 2, 15.00, 'CT20261123000001', '2026-11-23 10:00:00'
+WHERE @pending_charged = 0;
+
+UPDATE `user` SET balance = balance - 15.00
+WHERE username = 'student' AND @pending_charged = 0;
+
+SET @delivered_charged := (
+    SELECT COUNT(*) FROM wallet_record WHERE ref_order_no = 'CT20261123000002' AND type = 2
+);
+
+INSERT INTO wallet_record (user_id, type, amount, ref_order_no, create_time)
+SELECT @student_id, 2, 14.00, 'CT20261123000002', '2026-11-23 09:30:00'
+WHERE @delivered_charged = 0;
+
+UPDATE `user` SET balance = balance - 14.00
+WHERE username = 'student' AND @delivered_charged = 0;
+
+SET @pickup_charged := (
+    SELECT COUNT(*) FROM wallet_record WHERE ref_order_no = 'CT20261123000003' AND type = 2
+);
+
+INSERT INTO wallet_record (user_id, type, amount, ref_order_no, create_time)
+SELECT @student_id, 2, 13.00, 'CT20261123000003', '2026-11-23 10:10:00'
+WHERE @pickup_charged = 0;
+
+UPDATE `user` SET balance = balance - 13.00
+WHERE username = 'student' AND @pickup_charged = 0;
+
+SET @rider_settled := (
+    SELECT COUNT(*) FROM wallet_record WHERE ref_order_no = 'CT20261123000002' AND type = 4
+);
+
+INSERT INTO wallet_record (user_id, type, amount, ref_order_no, create_time)
+SELECT @rider_user_id, 4, 2.00, 'CT20261123000002', '2026-11-23 09:45:00'
+WHERE @rider_settled = 0;
+
+UPDATE `user` SET balance = balance + 2.00
+WHERE username = 'rider1' AND @rider_settled = 0;
+
+INSERT INTO sys_message (user_id, title, content, type, is_read, create_time)
+SELECT @student_id, '订单已下单', '您的配送单 CT20261123000001 已提交，校园配送员即将抢单。', 1, 0, '2026-11-23 10:00:00'
+WHERE NOT EXISTS (
+    SELECT 1 FROM sys_message WHERE user_id = @student_id AND title = '订单已下单'
+);
+
+INSERT INTO sys_message (user_id, title, content, type, is_read, create_time)
+SELECT @rider_user_id, '新的配送单', '抢单大厅新增配送单 CT20261123000001，送达地点：北区宿舍 3 栋 301。', 4, 0, '2026-11-23 10:00:00'
+WHERE NOT EXISTS (
+    SELECT 1 FROM sys_message WHERE user_id = @rider_user_id AND title = '新的配送单'
+);
+
+INSERT INTO sys_message (user_id, title, content, type, is_read, create_time)
+SELECT @admin_id, '新投诉待处理', '学生提交了一笔菜品质量投诉，请在管理端及时处理。', 3, 0, '2026-11-23 10:30:00'
+WHERE NOT EXISTS (
+    SELECT 1 FROM sys_message WHERE user_id = @admin_id AND title = '新投诉待处理'
+);
+
+INSERT INTO complaint (
+    order_id, student_user_id, stall_id, type, content, status, escalated, create_time
+)
+SELECT @order_pickup, @student_id, 1, 2, '餐品少了一份米饭，请核实。', 0, 0, '2026-11-23 10:30:00'
+WHERE NOT EXISTS (SELECT 1 FROM complaint WHERE order_id = @order_pickup);
