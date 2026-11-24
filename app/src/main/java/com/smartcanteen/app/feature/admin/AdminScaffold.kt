@@ -20,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.smartcanteen.app.feature.admin.dashboard.AdminDashboardScreen
 import com.smartcanteen.app.feature.admin.analytics.AdminAnalyticsScreen
+import com.smartcanteen.app.feature.admin.profile.AdminProfileScreen
 import com.smartcanteen.app.feature.common.EmptyStateCard
 import com.smartcanteen.app.theme.RoleTheme
 
@@ -74,6 +75,13 @@ fun AdminScaffold(
                 )
 
                 2 -> AdminAnalyticsScreen(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(padding)
+                )
+
+                3 -> AdminProfileScreen(
+                    onLogout = onLogout,
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(padding)
