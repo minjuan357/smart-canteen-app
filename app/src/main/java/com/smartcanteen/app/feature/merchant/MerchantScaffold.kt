@@ -21,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import com.smartcanteen.app.feature.common.EmptyStateCard
 import com.smartcanteen.app.feature.merchant.board.MerchantKitchenBoardScreen
 import com.smartcanteen.app.feature.merchant.dish.MerchantDishScreen
+import com.smartcanteen.app.feature.merchant.stats.MerchantSalesScreen
 import com.smartcanteen.app.theme.RoleTheme
 
 private val merchantTabs = listOf("看板", "菜品", "统计", "我的")
@@ -68,6 +69,12 @@ fun MerchantScaffold(
                 )
 
                 1 -> MerchantDishScreen(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(padding)
+                )
+
+                2 -> MerchantSalesScreen(
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(padding)
