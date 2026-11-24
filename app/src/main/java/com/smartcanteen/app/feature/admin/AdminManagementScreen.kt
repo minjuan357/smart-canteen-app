@@ -15,6 +15,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.smartcanteen.app.feature.admin.stalls.AdminStallScreen
+import com.smartcanteen.app.feature.admin.riders.AdminRiderScreen
 import com.smartcanteen.app.feature.admin.users.AdminUserScreen
 
 @Composable
@@ -38,6 +39,11 @@ fun AdminManagementScreen(
                 onClick = { selected = 1 },
                 label = { Text("档口审核") }
             )
+            FilterChip(
+                selected = selected == 2,
+                onClick = { selected = 2 },
+                label = { Text("配送员管理") }
+            )
         }
         when (selected) {
             0 -> AdminUserScreen(
@@ -45,7 +51,12 @@ fun AdminManagementScreen(
                     .weight(1f)
                     .fillMaxSize()
             )
-            else -> AdminStallScreen(
+            1 -> AdminStallScreen(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxSize()
+            )
+            else -> AdminRiderScreen(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxSize()
