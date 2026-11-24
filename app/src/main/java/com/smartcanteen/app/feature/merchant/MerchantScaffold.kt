@@ -19,6 +19,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.smartcanteen.app.feature.common.EmptyStateCard
+import com.smartcanteen.app.feature.merchant.board.MerchantKitchenBoardScreen
 import com.smartcanteen.app.feature.merchant.dish.MerchantDishScreen
 import com.smartcanteen.app.theme.RoleTheme
 
@@ -27,10 +28,13 @@ private val merchantTabs = listOf("看板", "菜品", "统计", "我的")
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MerchantScaffold(
+    initialTab: Int = 1,
     onLogout: () -> Unit
 ) {
     RoleTheme(role = "MERCHANT") {
-        var selected by remember { mutableIntStateOf(1) }
+        var selected by remember(initialTab) {
+            mutableIntStateOf(initialTab.coerceIn(merchantTabs.indices))
+        }
 
         Scaffold(
             topBar = {
@@ -57,6 +61,12 @@ fun MerchantScaffold(
             }
         ) { padding ->
             when (selected) {
+                0 -> MerchantKitchenBoardScreen(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(padding)
+                )
+
                 1 -> MerchantDishScreen(
                     modifier = Modifier
                         .fillMaxSize()
