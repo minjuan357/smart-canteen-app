@@ -41,6 +41,7 @@ import com.smartcanteen.app.feature.common.SectionHeader
 import com.smartcanteen.app.feature.common.StatusPill
 
 private enum class ProfileDialog {
+    ACCOUNT,
     DEVICES,
     HELP,
     ABOUT
@@ -91,7 +92,8 @@ fun AdminProfileScreen(
             ProfileMenuRow(
                 icon = "ID",
                 title = "管理员账号",
-                subtitle = "@${state.username} · ${state.roleLabel}"
+                subtitle = "@${state.username} · ${state.roleLabel}",
+                onClick = { activeDialog = ProfileDialog.ACCOUNT }
             )
             ProfileDivider()
             ProfileMenuRow(
@@ -183,6 +185,11 @@ fun AdminProfileScreen(
     }
 
     when (activeDialog) {
+        ProfileDialog.ACCOUNT -> InfoDialog(
+            title = "管理员账号",
+            message = "账号：${state.username}\n角色：${state.roleLabel}\n手机号：${state.phone}\n账号状态：正常\n\n权限范围：用户管理、档口审核、配送调度、优惠券、操作日志和投诉处理。",
+            onDismiss = { activeDialog = null }
+        )
         ProfileDialog.DEVICES -> InfoDialog(
             title = "登录设备",
             message = "当前设备：Pixel 6 API 34\n登录时间：今天 08:42\n\n历史设备：\n• Windows Chrome · 昨天 21:16\n• Pixel 6 API 34 · 3 天前",
