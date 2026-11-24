@@ -19,6 +19,7 @@ import com.smartcanteen.app.feature.admin.stalls.AdminStallScreen
 import com.smartcanteen.app.feature.admin.riders.AdminRiderManagementScreen
 import com.smartcanteen.app.feature.admin.users.AdminUserScreen
 import com.smartcanteen.app.feature.admin.coupons.AdminCouponScreen
+import com.smartcanteen.app.feature.admin.logs.AdminLogScreen
 
 @Composable
 fun AdminManagementScreen(
@@ -52,6 +53,11 @@ fun AdminManagementScreen(
                         onClick = { selected = 3 },
                         label = { Text("优惠券") }
                     )
+                    FilterChip(
+                        selected = selected == 4,
+                        onClick = { selected = 4 },
+                        label = { Text("日志") }
+                    )
                 }
             }
         }
@@ -71,7 +77,12 @@ fun AdminManagementScreen(
                     .weight(1f)
                     .fillMaxSize()
             )
-            else -> AdminCouponScreen(
+            3 -> AdminCouponScreen(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxSize()
+            )
+            else -> AdminLogScreen(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxSize()
