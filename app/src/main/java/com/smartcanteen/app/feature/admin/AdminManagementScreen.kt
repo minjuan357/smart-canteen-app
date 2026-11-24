@@ -15,7 +15,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.smartcanteen.app.feature.admin.stalls.AdminStallScreen
-import com.smartcanteen.app.feature.admin.riders.AdminRiderScreen
+import com.smartcanteen.app.feature.admin.riders.AdminRiderManagementScreen
 import com.smartcanteen.app.feature.admin.users.AdminUserScreen
 
 @Composable
@@ -56,7 +56,7 @@ fun AdminManagementScreen(
                     .weight(1f)
                     .fillMaxSize()
             )
-            else -> AdminRiderScreen(
+            else -> AdminRiderManagementScreen(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxSize()
