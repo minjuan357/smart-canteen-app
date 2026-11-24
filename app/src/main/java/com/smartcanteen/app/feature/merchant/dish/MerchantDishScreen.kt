@@ -48,6 +48,7 @@ fun MerchantDishScreen(
     viewModel: MerchantDishViewModel = viewModel()
 ) {
     val state by viewModel.uiState.collectAsState()
+    var pendingDelete by remember { mutableStateOf<MerchantDish?>(null) }
 
     Column(
         modifier = modifier
@@ -117,6 +118,7 @@ fun MerchantDishScreen(
                     MerchantDishCard(
                         dish = dish,
                         onEdit = { viewModel.startEditDish(dish) },
+                        onDelete = { pendingDelete = dish },
                         onShelfChange = { viewModel.setOnShelf(dish.id, it) },
                         onStockChange = { delta ->
                             viewModel.changeStock(dish.id, dish.dailyStock, delta)
@@ -134,12 +136,39 @@ fun MerchantDishScreen(
             onSave = viewModel::saveDish
         )
     }
+
+    pendingDelete?.let { dish ->
+        AlertDialog(
+            onDismissRequest = { pendingDelete = null },
+            title = { Text("删除菜品") },
+            text = { Text("确定删除“${dish.name}”吗？删除后不能恢复。") },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        viewModel.deleteDish(dish.id)
+                        pendingDelete = null
+                    }
+                ) {
+                    Text(
+                        text = "删除",
+                        color = MaterialTheme.colorScheme.error
+                    )
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingDelete = null }) {
+                    Text("取消")
+                }
+            }
+        )
+    }
 }
 
 @Composable
 private fun MerchantDishCard(
     dish: MerchantDish,
     onEdit: () -> Unit,
+    onDelete: () -> Unit,
     onShelfChange: (Boolean) -> Unit,
     onStockChange: (Int) -> Unit
 ) {
@@ -169,6 +198,12 @@ private fun MerchantDishCard(
                 }
                 TextButton(onClick = onEdit) {
                     Text("编辑")
+                }
+                TextButton(onClick = onDelete) {
+                    Text(
+                        text = "删除",
+                        color = MaterialTheme.colorScheme.error
+                    )
                 }
                 StatusPill(
                     text = if (dish.isOnShelf) "出售中" else "已下架",

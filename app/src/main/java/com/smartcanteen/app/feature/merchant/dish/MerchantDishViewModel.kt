@@ -51,6 +51,7 @@ interface MerchantDishRepository {
     val dishes: StateFlow<List<MerchantDish>>
     fun addDish(draft: MerchantDishDraft): Long
     fun updateDish(id: Long, draft: MerchantDishDraft)
+    fun deleteDish(id: Long)
     fun setOnShelf(id: Long, onShelf: Boolean)
     fun updateStock(id: Long, stock: Int)
 }
@@ -103,6 +104,10 @@ class InMemoryMerchantDishRepository : MerchantDishRepository {
                 }
             }
         }
+    }
+
+    override fun deleteDish(id: Long) {
+        source.update { dishes -> dishes.filterNot { it.id == id } }
     }
 
     override fun setOnShelf(id: Long, onShelf: Boolean) {
@@ -193,6 +198,10 @@ class MerchantDishViewModel(
             null -> return
         }
         editorTarget.value = null
+    }
+
+    fun deleteDish(id: Long) {
+        repository.deleteDish(id)
     }
 
     fun changeStock(id: Long, currentStock: Int, delta: Int) {
