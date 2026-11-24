@@ -19,7 +19,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.smartcanteen.app.feature.admin.dashboard.AdminDashboardScreen
-import com.smartcanteen.app.feature.admin.users.AdminUserScreen
 import com.smartcanteen.app.feature.common.EmptyStateCard
 import com.smartcanteen.app.theme.RoleTheme
 
@@ -67,7 +66,7 @@ fun AdminScaffold(
                         .padding(padding)
                 )
 
-                1 -> AdminUserScreen(
+                1 -> AdminManagementScreen(
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(padding)
