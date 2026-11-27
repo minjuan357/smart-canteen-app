@@ -1,5 +1,6 @@
 package com.smartcanteen.app.feature.admin.profile
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -41,10 +42,14 @@ import com.smartcanteen.app.feature.common.SectionHeader
 import com.smartcanteen.app.feature.common.StatusPill
 
 private enum class ProfileDialog {
-    ACCOUNT,
     DEVICES,
     HELP,
     ABOUT
+}
+
+private enum class ProfilePage {
+    HOME,
+    ACCOUNT_DETAIL
 }
 
 @Composable
@@ -55,6 +60,17 @@ fun AdminProfileScreen(
 ) {
     val state by viewModel.uiState.collectAsState()
     var activeDialog by remember { mutableStateOf<ProfileDialog?>(null) }
+    var page by remember { mutableStateOf(ProfilePage.HOME) }
+
+    if (page == ProfilePage.ACCOUNT_DETAIL) {
+        BackHandler { page = ProfilePage.HOME }
+        AdminAccountDetailScreen(
+            state = state,
+            onBack = { page = ProfilePage.HOME },
+            modifier = modifier
+        )
+        return
+    }
 
     Column(
         modifier = modifier
@@ -93,7 +109,7 @@ fun AdminProfileScreen(
                 icon = "ID",
                 title = "管理员账号",
                 subtitle = "@${state.username} · ${state.roleLabel}",
-                onClick = { activeDialog = ProfileDialog.ACCOUNT }
+                onClick = { page = ProfilePage.ACCOUNT_DETAIL }
             )
             ProfileDivider()
             ProfileMenuRow(
@@ -185,11 +201,6 @@ fun AdminProfileScreen(
     }
 
     when (activeDialog) {
-        ProfileDialog.ACCOUNT -> InfoDialog(
-            title = "管理员账号",
-            message = "账号：${state.username}\n角色：${state.roleLabel}\n手机号：${state.phone}\n账号状态：正常\n\n权限范围：用户管理、档口审核、配送调度、优惠券、操作日志和投诉处理。",
-            onDismiss = { activeDialog = null }
-        )
         ProfileDialog.DEVICES -> InfoDialog(
             title = "登录设备",
             message = "当前设备：Pixel 6 API 34\n登录时间：今天 08:42\n\n历史设备：\n• Windows Chrome · 昨天 21:16\n• Pixel 6 API 34 · 3 天前",
