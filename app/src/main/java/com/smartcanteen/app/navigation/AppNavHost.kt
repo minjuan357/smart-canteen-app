@@ -14,9 +14,11 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.smartcanteen.app.core.network.AppContainer
+import com.smartcanteen.app.feature.admin.AdminScaffold
 import com.smartcanteen.app.feature.login.LoginScreen
 import com.smartcanteen.app.feature.login.RegisterScreen
 import com.smartcanteen.app.feature.main.RoleScaffold
+import com.smartcanteen.app.feature.merchant.MerchantScaffold
 import com.smartcanteen.app.feature.student.StudentScaffold
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.firstOrNull
@@ -98,11 +100,11 @@ fun AppNavHost(container: AppContainer) {
         }
 
         composable(Route.MERCHANT) {
-            RoleScaffold("MERCHANT", container, onLogout = logout)
+            MerchantScaffold(onLogout = logout)
         }
 
         composable(Route.ADMIN) {
-            RoleScaffold("ADMIN", container, onLogout = logout)
+            AdminScaffold(onLogout = logout)
         }
 
         composable(Route.RIDER) {
