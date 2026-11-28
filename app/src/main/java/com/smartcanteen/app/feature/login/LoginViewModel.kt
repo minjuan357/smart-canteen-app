@@ -25,14 +25,15 @@ class LoginViewModel(private val container: AppContainer) : ViewModel() {
     val uiState: StateFlow<LoginUiState> = _uiState.asStateFlow()
 
     fun login(username: String, password: String, onSuccess: (role: String) -> Unit) {
-        if (username.isBlank() || password.isBlank()) {
+        val account = username.trim()
+        if (account.isBlank() || password.isBlank()) {
             _uiState.value = LoginUiState.Error("账号或密码不能为空")
             return
         }
 
         viewModelScope.launch {
             _uiState.value = LoginUiState.Loading
-            when (val result = safeApiCall { container.api.login(LoginRequest(username, password)) }) {
+            when (val result = safeApiCall { container.api.login(LoginRequest(account, password)) }) {
                 is UiResult.Success -> {
                     val login = result.data
                     if (login.token.isNullOrBlank()) {

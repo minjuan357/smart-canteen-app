@@ -145,6 +145,7 @@ data class WalletRecordVO(
     val amount: Double? = null,
     val type: Int? = null,
     val description: String? = null,
+    val refOrderNo: String? = null,      // 关联订单号（跑腿费流水用）
     val createTime: String? = null
 )
 
