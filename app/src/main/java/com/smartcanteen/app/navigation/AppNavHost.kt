@@ -15,9 +15,9 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.smartcanteen.app.core.network.AppContainer
 import com.smartcanteen.app.feature.admin.AdminScaffold
+import com.smartcanteen.app.feature.delivery.RiderScaffold
 import com.smartcanteen.app.feature.login.LoginScreen
 import com.smartcanteen.app.feature.login.RegisterScreen
-import com.smartcanteen.app.feature.main.RoleScaffold
 import com.smartcanteen.app.feature.merchant.MerchantScaffold
 import com.smartcanteen.app.feature.student.StudentScaffold
 import kotlinx.coroutines.flow.collectLatest
@@ -108,7 +108,7 @@ fun AppNavHost(container: AppContainer) {
         }
 
         composable(Route.RIDER) {
-            RoleScaffold("RIDER", container, onLogout = logout)
+            RiderScaffold(container = container, onLogout = logout)
         }
     }
 }
