@@ -28,7 +28,8 @@ fun LoginScreen(
         }
     )
 
-    var username by remember { mutableStateOf("student1") }
+    // 默认填入真实存在的演示账号；原 student1 不在后端用户表中，直接登录必然失败
+    var username by remember { mutableStateOf("student") }
     var password by remember { mutableStateOf("123456") }
     val state by vm.uiState.collectAsState()
 
@@ -86,6 +87,12 @@ fun LoginScreen(
             TextButton(onClick = onNavigateRegister) {
                 Text("还没有账号？去注册")
             }
+
+            Text(
+                text = "演示账号：student / merchant / admin / rider1，密码 123456\n真机调试需把 AppConfig.BASE_URL 改成电脑局域网 IP",
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodySmall
+            )
 
             if (state is LoginUiState.Error) {
                 Spacer(Modifier.height(8.dp))
