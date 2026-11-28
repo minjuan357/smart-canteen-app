@@ -3,17 +3,17 @@ package com.smartcanteen.app.feature.delivery
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -24,9 +24,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.smartcanteen.app.core.network.UiResult
+import com.smartcanteen.app.feature.common.EmptyBellArt
 import com.smartcanteen.app.feature.common.EmptyStateCard
+import com.smartcanteen.app.feature.common.GroupCard
+import com.smartcanteen.app.feature.common.ProfileHero
 import com.smartcanteen.app.feature.common.SectionHeader
-import com.smartcanteen.app.feature.common.StatusPill
+import com.smartcanteen.app.feature.common.StatusTag
+import com.smartcanteen.app.feature.common.TagTone
+import com.smartcanteen.app.feature.common.ThinDivider
 
 /** 配送员档案 + 校园钱包：跑腿费结算后可直接看到余额和 type=4 流水 */
 @Composable
@@ -42,7 +47,7 @@ fun RiderProfileScreen(vm: RiderViewModel, modifier: Modifier = Modifier) {
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         SectionHeader(
-            title = "我的档案",
+            title = "我的",
             subtitle = "勤工助学 · 校园配送员",
             trailing = {
                 TextButton(onClick = { vm.loadProfile(); vm.loadWallet() }) {
@@ -56,43 +61,28 @@ fun RiderProfileScreen(vm: RiderViewModel, modifier: Modifier = Modifier) {
             is UiResult.Error -> RiderInlineError(s.message) { vm.loadProfile() }
             is UiResult.Success -> {
                 val rider = s.data
-                if (rider == null) {
-                    RiderInlineError("未获取到配送员档案") { vm.loadProfile() }
-                } else {
-                    Surface(
+                ProfileHero(
+                    avatarText = "骑",
+                    name = rider.name ?: "校园配送员",
+                    subtitle = "账号 ${rider.username ?: "—"} · 编号 ${rider.id ?: "—"}"
+                ) {
+                    StatusTag(
+                        text = if (rider.status == 1) "在岗" else "已停用",
+                        tone = if (rider.status == 1) TagTone.TEAL else TagTone.GRAY
+                    )
+                }
+
+                GroupCard {
+                    Row(
                         modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(18.dp),
-                        color = MaterialTheme.colorScheme.surface,
-                        tonalElevation = 1.dp
+                        horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Column(
-                            modifier = Modifier.padding(16.dp),
-                            verticalArrangement = Arrangement.spacedBy(10.dp)
-                        ) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(
-                                        text = rider.name ?: "校园配送员",
-                                        style = MaterialTheme.typography.titleMedium,
-                                        fontWeight = FontWeight.SemiBold
-                                    )
-                                    Text(
-                                        text = "账号 ${rider.username ?: "—"} · 编号 ${rider.id ?: "—"}",
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
-                                StatusPill(if (rider.status == 1) "在岗" else "已停用")
-                            }
-                            Text(
-                                text = "手机号：${rider.phone ?: "—"}",
-                                style = MaterialTheme.typography.bodyMedium
-                            )
-                        }
+                        Text("手机号", style = MaterialTheme.typography.bodyMedium)
+                        Text(
+                            text = rider.phone ?: "—",
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.Medium
+                        )
                     }
                 }
             }
@@ -121,7 +111,7 @@ fun RiderProfileScreen(vm: RiderViewModel, modifier: Modifier = Modifier) {
                     ) {
                         Text("余额（元）", style = MaterialTheme.typography.titleMedium)
                         Text(
-                            text = String.format("%.2f", wallet?.balance ?: 0.0),
+                            text = String.format("%.2f", wallet.balance ?: 0.0),
                             style = MaterialTheme.typography.displayMedium,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.primary
@@ -129,7 +119,7 @@ fun RiderProfileScreen(vm: RiderViewModel, modifier: Modifier = Modifier) {
                     }
                 }
 
-                val incomeRecords = wallet?.records?.list.orEmpty().filter { it.type == 4 }
+                val incomeRecords = wallet.records?.list.orEmpty().filter { it.type == 4 }
                 Text(
                     text = "跑腿费流水",
                     style = MaterialTheme.typography.titleMedium
@@ -140,14 +130,15 @@ fun RiderProfileScreen(vm: RiderViewModel, modifier: Modifier = Modifier) {
                         description = "确认送达后，每单 2 元跑腿费会结算到这里"
                     )
                 } else {
-                    incomeRecords.take(10).forEach { record ->
-                        Surface(
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(14.dp),
-                            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
-                        ) {
+                    GroupCard {
+                        incomeRecords.take(10).forEachIndexed { index, record ->
+                            if (index > 0) {
+                                Spacer(Modifier.height(10.dp))
+                                ThinDivider()
+                                Spacer(Modifier.height(10.dp))
+                            }
                             Row(
-                                modifier = Modifier.fillMaxWidth().padding(12.dp),
+                                modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
@@ -176,7 +167,7 @@ fun RiderProfileScreen(vm: RiderViewModel, modifier: Modifier = Modifier) {
     }
 }
 
-/** 后端暂无配送员消息接口，先给出真实空状态，避免假数据混入演示 */
+/** 后端暂无配送员消息接口，展示真实空状态 + 灰色插画，不放假数据、不留突兀横线 */
 @Composable
 fun RiderMessageScreen(modifier: Modifier = Modifier) {
     Column(
@@ -186,7 +177,8 @@ fun RiderMessageScreen(modifier: Modifier = Modifier) {
         SectionHeader(title = "消息", subtitle = "配送任务通知")
         EmptyStateCard(
             title = "暂无新消息",
-            description = "抢单成功、确认送达后，站内消息会在这里提醒"
+            description = "抢单成功、确认送达后，站内消息会在这里提醒",
+            icon = { EmptyBellArt() }
         )
     }
 }
