@@ -138,12 +138,7 @@ fun LoginScreen(
                 style = MaterialTheme.typography.labelSmall,
                 textAlign = TextAlign.Center
             )
-            Text(
-                text = "真机调试请将 AppConfig.BASE_URL 改为电脑局域网 IP",
-                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
-                style = MaterialTheme.typography.labelSmall,
-                textAlign = TextAlign.Center
-            )
+            
         }
     }
 }
