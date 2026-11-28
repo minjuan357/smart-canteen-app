@@ -12,11 +12,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -28,10 +25,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.smartcanteen.app.core.model.OrderVO
 import com.smartcanteen.app.core.network.UiResult
+import com.smartcanteen.app.feature.common.AccentButton
+import com.smartcanteen.app.feature.common.DashboardPanel
 import com.smartcanteen.app.feature.common.EmptyStateCard
-import com.smartcanteen.app.feature.common.MetricCard
+import com.smartcanteen.app.feature.common.GroupCard
 import com.smartcanteen.app.feature.common.SectionHeader
-import com.smartcanteen.app.feature.common.StatusPill
+import com.smartcanteen.app.feature.common.StatusTag
+import com.smartcanteen.app.feature.common.TagTone
+import com.smartcanteen.app.feature.common.ThinDivider
 
 /** 抢单大厅：待分配的配送单，按送达地点自主接单 */
 @Composable
@@ -52,12 +53,12 @@ fun RiderPendingScreen(vm: RiderViewModel, modifier: Modifier = Modifier) {
         )
 
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            MetricCard(
+            DashboardPanel(
                 label = "待抢单",
                 value = "${orders.size} 单",
                 modifier = Modifier.weight(1f)
             )
-            MetricCard(
+            DashboardPanel(
                 label = "可结算跑腿费",
                 value = "¥${String.format("%.2f", orders.sumOf { it.deliveryFee ?: 0.0 })}",
                 modifier = Modifier.weight(1f),
@@ -82,7 +83,7 @@ fun RiderPendingScreen(vm: RiderViewModel, modifier: Modifier = Modifier) {
                     LazyColumn(
                         modifier = Modifier.weight(1f),
                         contentPadding = PaddingValues(bottom = 20.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         items(s.data.orEmpty()) { order ->
                             RiderOrderCard(
@@ -122,9 +123,9 @@ fun RiderMineScreen(vm: RiderViewModel, modifier: Modifier = Modifier) {
         )
 
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            MetricCard("配送中", "$deliveringCount 单", Modifier.weight(1f))
-            MetricCard("已送达", "$deliveredCount 单", Modifier.weight(1f))
-            MetricCard("跑腿收入", "¥${String.format("%.2f", income)}", Modifier.weight(1f))
+            DashboardPanel("配送中", "$deliveringCount 单", Modifier.weight(1f))
+            DashboardPanel("已送达", "$deliveredCount 单", Modifier.weight(1f))
+            DashboardPanel("跑腿收入", "¥${String.format("%.2f", income)}", Modifier.weight(1f))
         }
 
         when (val s = state) {
@@ -144,7 +145,7 @@ fun RiderMineScreen(vm: RiderViewModel, modifier: Modifier = Modifier) {
                     LazyColumn(
                         modifier = Modifier.weight(1f),
                         contentPadding = PaddingValues(bottom = 20.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         items(s.data.orEmpty()) { order ->
                             RiderOrderCard(
@@ -168,7 +169,7 @@ private fun RiderErrorState(message: String, onRetry: () -> Unit) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(message, color = MaterialTheme.colorScheme.error)
             Spacer(Modifier.height(8.dp))
-            Button(onClick = onRetry) { Text("重试") }
+            AccentButton(text = "重试", onClick = onRetry)
         }
     }
 }
@@ -181,84 +182,86 @@ internal fun RiderOrderCard(
     actionBusy: Boolean,
     onAction: () -> Unit
 ) {
-    val deliveryStatusText = when (order.deliveryStatus) {
-        0 -> "待分配"
-        1 -> "配送中"
-        2 -> "已送达"
-        else -> "未知状态"
+    val (statusText, tone) = when (order.deliveryStatus) {
+        0 -> "待分配" to TagTone.AMBER
+        1 -> "配送中" to TagTone.TEAL
+        2 -> "已送达" to TagTone.GREEN
+        else -> "未知状态" to TagTone.GRAY
     }
+    val fee = order.deliveryFee ?: 0.0
 
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(18.dp),
-        color = MaterialTheme.colorScheme.surface,
-        tonalElevation = 1.dp
-    ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+    GroupCard(modifier = Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = "订单号 ${order.orderNo ?: "—"}",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                StatusPill(text = deliveryStatusText)
-            }
-
             Text(
-                text = order.stallName ?: "档口",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold
+                text = "订单号 ${order.orderNo ?: "—"}",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
+            StatusTag(text = statusText, tone = tone)
+        }
 
+        Spacer(Modifier.height(10.dp))
+        Text(
+            text = order.stallName ?: "档口",
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.SemiBold
+        )
+        Spacer(Modifier.height(4.dp))
+        Text(
+            text = "送达地点：${order.deliveryLocation ?: "未填写"}",
+            style = MaterialTheme.typography.bodyMedium
+        )
+
+        if (!order.pickupCode.isNullOrBlank()) {
+            Spacer(Modifier.height(4.dp))
             Text(
-                text = "送达地点：${order.deliveryLocation ?: "未填写"}",
-                style = MaterialTheme.typography.bodyMedium
+                text = "取餐码：${order.pickupCode}",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
+        }
 
-            if (!order.pickupCode.isNullOrBlank()) {
+        Spacer(Modifier.height(12.dp))
+        ThinDivider()
+        Spacer(Modifier.height(12.dp))
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "取餐码：${order.pickupCode}",
-                    style = MaterialTheme.typography.bodySmall,
+                    text = "跑腿费",
+                    style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-            }
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
                 Text(
-                    text = "跑腿费 ¥${String.format("%.2f", order.deliveryFee ?: 0.0)}",
-                    color = MaterialTheme.colorScheme.primary,
-                    fontWeight = FontWeight.Bold
-                )
-                Text(
-                    text = "下单：${order.createTime ?: "—"}",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    text = "¥${String.format("%.2f", fee)}",
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = MaterialTheme.colorScheme.primary
                 )
             }
+            Text(
+                text = "下单：${order.createTime ?: "—"}",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
 
-            if (actionLabel != null) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.End
-                ) {
-                    Button(
-                        onClick = onAction,
-                        enabled = actionEnabled
-                    ) {
-                        Text(if (actionBusy) "处理中..." else actionLabel)
-                    }
-                }
-            }
+        if (actionLabel != null) {
+            Spacer(Modifier.height(14.dp))
+            AccentButton(
+                text = actionLabel,
+                onClick = onAction,
+                enabled = actionEnabled,
+                loading = actionBusy,
+                modifier = Modifier.fillMaxWidth()
+            )
         }
     }
 }
