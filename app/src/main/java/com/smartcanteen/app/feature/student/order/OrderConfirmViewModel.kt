@@ -3,6 +3,7 @@ package com.smartcanteen.app.feature.student.order
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.smartcanteen.app.core.model.CartVO
+import com.smartcanteen.app.core.model.CouponVO
 import com.smartcanteen.app.core.model.OrderCreateDTO
 import com.smartcanteen.app.core.model.OrderCreateVO
 import com.smartcanteen.app.core.model.OrderItemDTO
@@ -18,6 +19,8 @@ import kotlinx.coroutines.launch
 data class ConfirmUiState(
     val items: List<CartVO>,
     val walletBalance: Double = 0.0,
+    val coupons: List<CouponVO> = emptyList(),
+    val selectedCouponId: Long? = null,
     val deliveryType: Int = 0,
     val locationPreset: String = "宿舍楼",
     val customLocation: String = "",
@@ -27,7 +30,18 @@ data class ConfirmUiState(
 ) {
     val dishTotal: Double get() = items.sumOf { (it.price ?: 0.0) * (it.quantity ?: 0) }
     val deliveryFee: Double get() = if (deliveryType == 1) 2.0 else 0.0
-    val payAmount: Double get() = dishTotal + deliveryFee
+
+    /** 配送单后端不支持用券；自取/堂食按门槛过滤 */
+    val usableCoupons: List<CouponVO>
+        get() = if (deliveryType == 1) emptyList() else coupons.filter {
+            it.status == 1 && it.used == 0 && (it.threshold ?: 0.0) <= dishTotal
+        }
+
+    val selectedCoupon: CouponVO?
+        get() = usableCoupons.firstOrNull { it.id == selectedCouponId }
+
+    val discount: Double get() = selectedCoupon?.amount ?: 0.0
+    val payAmount: Double get() = (dishTotal - discount).coerceAtLeast(0.0) + deliveryFee
     val deliveryLocation: String get() = if (locationPreset == "自定义") customLocation else locationPreset
 }
 
@@ -41,6 +55,7 @@ class OrderConfirmViewModel(
 
     init {
         loadWallet()
+        loadCoupons()
     }
 
     private fun loadWallet() {
@@ -55,6 +70,30 @@ class OrderConfirmViewModel(
                 UiResult.Loading -> Unit
             }
         }
+    }
+
+    /** 加载我的券并默认选中金额最大的可用券（与后端自动选最优券口径一致） */
+    private fun loadCoupons() {
+        viewModelScope.launch {
+            when (val result = safeApiCall { container.api.couponMine() }) {
+                is UiResult.Success -> {
+                    val mine = result.data.orEmpty()
+                    val best = mine
+                        .filter { it.status == 1 && it.used == 0 && (it.threshold ?: 0.0) <= _uiState.value.dishTotal }
+                        .maxByOrNull { it.amount ?: 0.0 }
+                    _uiState.value = _uiState.value.copy(
+                        coupons = mine,
+                        selectedCouponId = best?.id
+                    )
+                }
+                is UiResult.Error -> Unit // 优惠券是可选功能，加载失败不阻塞下单
+                UiResult.Loading -> Unit
+            }
+        }
+    }
+
+    fun selectCoupon(id: Long?) {
+        _uiState.value = _uiState.value.copy(selectedCouponId = id, error = null)
     }
 
     fun setDeliveryType(type: Int) {
@@ -95,13 +134,16 @@ class OrderConfirmViewModel(
             val req = OrderCreateDTO(
                 deliveryType = s.deliveryType,
                 items = s.items.map { OrderItemDTO(it.dishId ?: 0L, it.quantity ?: 0) },
-                couponId = null, // 优惠券接口尚未提供，暂不抵扣
+                // 传用户持有券记录 ID；配送单后端不抵扣，显式传 null
+                couponId = if (s.deliveryType == 1) null else s.selectedCouponId,
                 deliveryLocation = if (s.deliveryType == 1) s.deliveryLocation else null
             )
             when (val result = safeApiCall { container.api.orderCreate(req) }) {
                 is UiResult.Success -> {
-                    // 下单成功后清空购物车（失败不影响下单结果）
-                    safeApiCall { container.api.cartClear() }
+                    // 只移除本次结算的条目，保留购物车里未勾选的菜
+                    s.items.mapNotNull { it.id }.forEach { itemId ->
+                        safeApiCall { container.api.cartRemove(itemId) }
+                    }
                     _uiState.value = s.copy(submitting = false, success = result.data)
                 }
                 is UiResult.Error -> {

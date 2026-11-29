@@ -1,103 +1,175 @@
 package com.smartcanteen.app.feature.student.order
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.smartcanteen.app.core.model.OrderCreateVO
+import com.smartcanteen.app.feature.student.common.InfoRow
+import com.smartcanteen.app.feature.student.common.StudentCard
+import com.smartcanteen.app.feature.student.common.StudentTopBar
+import com.smartcanteen.app.feature.student.common.formatMoney
+import com.smartcanteen.app.theme.CanteenLightOrange
+import com.smartcanteen.app.theme.CanteenSuccess
+import com.smartcanteen.app.theme.CanteenTextSecondary
+import com.smartcanteen.app.theme.StudentPrimary
 
 /**
  * 下单成功页：
- * - 自取/堂食单：取餐码放大醒目展示（本单主线验收点）
+ * - 自取/堂食单：取餐码放大醒目展示
  * - 配送单：无取餐码，展示配送状态与送达地点
+ * - 保留原有 onDone 行为，同时提供「继续点餐」入口
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun OrderSuccessScreen(
     order: OrderCreateVO,
-    onDone: () -> Unit
+    onDone: () -> Unit,
+    onContinue: (() -> Unit)? = null
 ) {
     val isDelivery = order.deliveryType == 1
+    val continueOrdering = onContinue ?: onDone
 
     Scaffold(
-        topBar = { TopAppBar(title = { Text("下单成功") }) }
+        containerColor = MaterialTheme.colorScheme.background,
+        topBar = { StudentTopBar(title = "下单成功") }
     ) { padding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .padding(20.dp),
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp, vertical = 20.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            Text("✅", style = MaterialTheme.typography.displayLarge)
-            Text("下单成功", style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.primary)
-            Text("订单号：${order.orderNo ?: "—"}")
-            Text("实付：¥${String.format("%.2f", order.payAmount ?: 0.0)}")
+            Surface(
+                shape = CircleShape,
+                color = CanteenSuccess,
+                contentColor = Color.White
+            ) {
+                Box(Modifier.size(64.dp), contentAlignment = Alignment.Center) {
+                    Icon(
+                        Icons.Filled.Check,
+                        contentDescription = "下单成功",
+                        modifier = Modifier.size(36.dp)
+                    )
+                }
+            }
+            Text(
+                text = "下单成功",
+                style = MaterialTheme.typography.headlineMedium,
+                fontWeight = FontWeight.Bold,
+                color = StudentPrimary
+            )
+            Text(
+                text = "订单已提交，请留意后续进度",
+                style = MaterialTheme.typography.bodyMedium,
+                color = CanteenTextSecondary
+            )
+
+            StudentCard(modifier = Modifier.fillMaxWidth()) {
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    InfoRow("订单编号", order.orderNo ?: "—")
+                    InfoRow(
+                        "实付金额",
+                        "¥${formatMoney(order.payAmount)}",
+                        valueColor = StudentPrimary,
+                        valueWeight = FontWeight.Bold
+                    )
+                }
+            }
 
             if (!isDelivery) {
-                Card(
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.primaryContainer
-                    ),
-                    modifier = Modifier.fillMaxWidth()
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(20.dp),
+                    color = CanteenLightOrange,
+                    contentColor = StudentPrimary
                 ) {
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(24.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
+                            .padding(vertical = 28.dp, horizontal = 16.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Text("取餐码", style = MaterialTheme.typography.titleMedium)
-                        Spacer(Modifier.height(8.dp))
+                        Text(
+                            text = "取餐码",
+                            style = MaterialTheme.typography.titleMedium
+                        )
                         Text(
                             text = order.pickupCode ?: "—",
                             style = MaterialTheme.typography.displayLarge,
                             fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.primary,
                             textAlign = TextAlign.Center
                         )
-                        Spacer(Modifier.height(8.dp))
-                        Text("请凭此码到档口取餐", style = MaterialTheme.typography.bodyMedium)
+                        Text(
+                            text = "请凭此码到档口取餐",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = CanteenTextSecondary
+                        )
                     }
                 }
             } else {
-                Card(modifier = Modifier.fillMaxWidth()) {
-                    Column(Modifier.padding(20.dp)) {
-                        Text("配送信息", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
-                        Spacer(Modifier.height(12.dp))
+                StudentCard(modifier = Modifier.fillMaxWidth()) {
+                    Column(
+                        modifier = Modifier.padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Text(
+                            text = "配送信息",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        Spacer(Modifier.height(4.dp))
                         InfoRow("送达地点", order.deliveryLocation ?: "—")
                         InfoRow("配送状态", "待分配")
-                        InfoRow("跑腿费", "¥${String.format("%.2f", order.deliveryFee ?: 2.0)}（已担保，送达后结算）")
-                        Spacer(Modifier.height(8.dp))
+                        InfoRow("配送费用", "¥${formatMoney(order.deliveryFee ?: 2.0)}")
+                        Spacer(Modifier.height(4.dp))
                         Text(
-                            "配送单无取餐码，校园配送员接单后将送到指定地点",
+                            text = "配送单无取餐码，校园配送员接单后将送到指定地点",
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = CanteenTextSecondary
                         )
                     }
                 }
             }
 
             Spacer(Modifier.weight(1f))
-            Button(onClick = onDone, modifier = Modifier.fillMaxWidth()) {
-                Text("完成")
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                OutlinedButton(
+                    onClick = continueOrdering,
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(52.dp),
+                    shape = RoundedCornerShape(12.dp)
+                ) { Text("继续点餐") }
+                Button(
+                    onClick = onDone,
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(52.dp),
+                    shape = RoundedCornerShape(12.dp)
+                ) { Text("查看订单") }
             }
         }
-    }
-}
-
-@Composable
-private fun InfoRow(label: String, value: String) {
-    Row(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
-        horizontalArrangement = Arrangement.SpaceBetween
-    ) {
-        Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(value, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f), textAlign = TextAlign.End)
     }
 }

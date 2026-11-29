@@ -26,6 +26,10 @@ class WalletViewModel(private val container: AppContainer) : ViewModel() {
     private val _message = MutableStateFlow<String?>(null)
     val message: StateFlow<String?> = _message.asStateFlow()
 
+    /** 充值请求状态，仅用于 UI 防重复点击，不改变余额计算。 */
+    private val _recharging = MutableStateFlow(false)
+    val recharging: StateFlow<Boolean> = _recharging.asStateFlow()
+
     fun load() {
         viewModelScope.launch {
             _uiState.value = WalletUiState.Loading
@@ -44,15 +48,21 @@ class WalletViewModel(private val container: AppContainer) : ViewModel() {
     }
 
     fun recharge(amount: Double) {
+        if (_recharging.value) return
+        _recharging.value = true
         viewModelScope.launch {
             when (val result = safeApiCall {
                 container.api.walletRecharge(WalletTopUpDTO(amount))
             }) {
                 is UiResult.Success -> {
+                    _recharging.value = false
                     _message.value = "充值成功 ¥${String.format("%.2f", amount)}"
                     load()
                 }
-                is UiResult.Error -> _message.value = result.message
+                is UiResult.Error -> {
+                    _recharging.value = false
+                    _message.value = result.message
+                }
                 UiResult.Loading -> Unit
             }
         }
