@@ -45,7 +45,7 @@ fun AdminLogScreen(
     ) {
         SectionHeader(
             title = "操作日志",
-            subtitle = "追踪审核、账号和配送相关的关键管理操作"
+            subtitle = "演示数据 · 追踪审核、账号和配送相关的关键管理操作"
         )
 
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {

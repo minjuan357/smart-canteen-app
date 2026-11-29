@@ -57,7 +57,7 @@ fun AdminCouponScreen(
     ) {
         SectionHeader(
             title = "优惠券管理",
-            subtitle = "创建优惠券并控制学生端是否可领取",
+            subtitle = "演示数据 · 创建优惠券并控制学生端是否可领取",
             trailing = {
                 Button(onClick = { showCreateDialog = true }) {
                     Text("发放优惠券")

@@ -24,6 +24,8 @@ class TokenManager(private val context: Context) {
 
     val tokenFlow: Flow<String?> = context.authDataStore.data.map { it[KEY_TOKEN] }
     val roleFlow: Flow<String?> = context.authDataStore.data.map { it[KEY_ROLE] }
+    /** 登录时已持久化的真实昵称，供「我的」页展示；读不到时 UI 使用通用称呼兜底。 */
+    val nicknameFlow: Flow<String?> = context.authDataStore.data.map { it[KEY_NICKNAME] }
 
     suspend fun getToken(): String? =
         context.authDataStore.data.firstOrNull()?.get(KEY_TOKEN)

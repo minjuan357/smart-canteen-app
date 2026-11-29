@@ -26,17 +26,20 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.dp
+import com.smartcanteen.app.core.network.AppContainer
+import com.smartcanteen.app.feature.admin.AdminRealDataScreen
 import com.smartcanteen.app.feature.admin.dashboard.AdminDashboardScreen
 import com.smartcanteen.app.feature.admin.analytics.AdminAnalyticsScreen
 import com.smartcanteen.app.feature.admin.profile.AdminProfileScreen
 import com.smartcanteen.app.feature.common.EmptyStateCard
 import com.smartcanteen.app.theme.RoleTheme
 
-private val adminTabs = listOf("总览", "管理", "统计", "我的")
+private val adminTabs = listOf("总览", "管理", "统计", "真实接口", "我的")
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AdminScaffold(
+    container: AppContainer,
     initialTab: Int = 0,
     onLogout: () -> Unit
 ) {
@@ -88,7 +91,14 @@ fun AdminScaffold(
                         .padding(padding)
                 )
 
-                3 -> AdminProfileScreen(
+                3 -> AdminRealDataScreen(
+                    container = container,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(padding)
+                )
+
+                4 -> AdminProfileScreen(
                     onLogout = onLogout,
                     modifier = Modifier
                         .fillMaxSize()
@@ -104,7 +114,7 @@ fun AdminScaffold(
                 ) {
                     EmptyStateCard(
                         title = "${adminTabs[selected]}将在下一提交完成",
-                        description = "当前优先完成管理端统计大屏。"
+                        description = "演示数据占位；当前可使用「真实接口」页查看后端配送员档案。"
                     )
                 }
             }

@@ -51,7 +51,7 @@ fun AdminRiderScreen(
     ) {
         SectionHeader(
             title = "校园配送员管理",
-            subtitle = "停用后该配送员将无法登录配送员端"
+            subtitle = "演示数据 · 停用后该配送员将无法登录配送员端"
         )
 
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {

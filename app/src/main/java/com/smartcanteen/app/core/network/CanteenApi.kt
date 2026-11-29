@@ -79,6 +79,39 @@ interface CanteenApi {
     @POST("api/wallet/recharge")
     suspend fun walletRecharge(@Body req: WalletTopUpDTO): ApiEnvelope<Unit>
 
+    // ---------- 优惠券 ----------
+    @GET("api/coupon/mine")
+    suspend fun couponMine(): ApiEnvelope<List<CouponVO>>
+
+    @GET("api/coupon/issuing")
+    suspend fun couponIssuing(): ApiEnvelope<List<CouponVO>>
+
+    @POST("api/coupon/{couponId}/claim")
+    suspend fun couponClaim(@Path("couponId") couponId: Long): ApiEnvelope<Unit>
+
+    // ---------- 投诉 / 消息（学生端真实接口） ----------
+    /** 学生：我的投诉列表，后端返回 Map 的驼峰字段。 */
+    @GET("api/complaint/mine")
+    suspend fun complaintMine(): ApiEnvelope<List<ComplaintVO>>
+
+    /** 学生：发起投诉，必须关联本人订单。 */
+    @POST("api/complaint")
+    suspend fun complaintCreate(@Body req: ComplaintCreateDTO): ApiEnvelope<Unit>
+
+    /** 消息分页：isRead 不传=全部，传 0=未读。 */
+    @GET("api/message/page")
+    suspend fun messagePage(
+        @Query("isRead") isRead: Int? = null,
+        @Query("pageNum") pageNum: Int = 1,
+        @Query("pageSize") pageSize: Int = 10
+    ): ApiEnvelope<PageResult<MessageVO>>
+
+    @POST("api/message/{id}/read")
+    suspend fun messageRead(@Path("id") id: Long): ApiEnvelope<Unit>
+
+    @POST("api/message/read-all")
+    suspend fun messageReadAll(): ApiEnvelope<Unit>
+
     // ---------- 校园配送员端（勤工助学，ROLE_RIDER） ----------
     /** 当前配送员档案 */
     @GET("api/rider/me")
