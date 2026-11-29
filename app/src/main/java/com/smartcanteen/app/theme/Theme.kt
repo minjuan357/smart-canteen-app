@@ -11,6 +11,11 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
+import com.smartcanteen.app.theme.CanteenDivider
+import com.smartcanteen.app.theme.CanteenError
+import com.smartcanteen.app.theme.CanteenLightOrange
+import com.smartcanteen.app.theme.CanteenTextPrimary
+import com.smartcanteen.app.theme.CanteenTextSecondary
 
 /** 全局默认主题（学生端橙色） */
 @Composable
@@ -71,7 +76,7 @@ private fun roleColorScheme(role: String, darkTheme: Boolean): ColorScheme {
             surfaceVariant = Color(0xFF282A30)
         )
     } else {
-        lightColorScheme(
+        val scheme = lightColorScheme(
             primary = palette.primary,
             onPrimary = Color.White,
             primaryContainer = palette.primaryContainer,
@@ -82,5 +87,16 @@ private fun roleColorScheme(role: String, darkTheme: Boolean): ColorScheme {
             surface = Color.White,
             surfaceVariant = palette.surfaceVariant
         )
+        if (role.equals("STUDENT", ignoreCase = true)) {
+            scheme.copy(
+                onSurface = CanteenTextPrimary,
+                onSurfaceVariant = CanteenTextSecondary,
+                outlineVariant = CanteenDivider,
+                surfaceVariant = CanteenLightOrange,
+                error = CanteenError
+            )
+        } else {
+            scheme
+        }
     }
 }
