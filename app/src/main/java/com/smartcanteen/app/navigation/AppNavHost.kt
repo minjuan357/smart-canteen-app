@@ -100,11 +100,11 @@ fun AppNavHost(container: AppContainer) {
         }
 
         composable(Route.MERCHANT) {
-            MerchantScaffold(onLogout = logout)
+            MerchantScaffold(container = container, onLogout = logout)
         }
 
         composable(Route.ADMIN) {
-            AdminScaffold(onLogout = logout)
+            AdminScaffold(container = container, onLogout = logout)
         }
 
         composable(Route.RIDER) {

@@ -58,7 +58,7 @@ fun MerchantDishScreen(
     ) {
         SectionHeader(
             title = "菜品管理",
-            subtitle = "当前为演示数据，后端接入后保持相同交互",
+            subtitle = "演示数据 · 管理交互保留，真实菜品请切到「真实接口」页",
             trailing = {
                 Button(onClick = viewModel::startCreateDish) {
                     Text("新增菜品")

@@ -3,10 +3,21 @@ package com.smartcanteen.app.theme
 import androidx.compose.ui.graphics.Color
 
 // 三端主色：与原 Web 系统三端外观区分规范保持一致
-val StudentPrimary = Color(0xFFFA541C)   // 学生端：暖橙
-val MerchantPrimary = Color(0xFF1677FF)  // 商家端：蓝
-val AdminPrimary = Color(0xFF722ED1)     // 管理端：紫
-val RiderPrimary = Color(0xFF13A8A8)     // 校园配送端：青
+val StudentPrimary = Color(0xFFFF5722)       // 学生端：品牌主色
+val StudentPrimaryDark = Color(0xFFE64A19)   // 学生端：主色深色（按下/强调）
+val MerchantPrimary = Color(0xFF1677FF)      // 商家端：蓝
+val AdminPrimary = Color(0xFF722ED1)         // 管理端：紫
+val RiderPrimary = Color(0xFF13A8A8)         // 校园配送端：青
+
+// 学生端统一 UI 语义色：表单文字、分割线、状态色与浅橙背景
+val CanteenTextPrimary = Color(0xFF292524)
+val CanteenTextSecondary = Color(0xFF78716C)
+val CanteenDivider = Color(0xFFE7DED8)
+val CanteenLightOrange = Color(0xFFFFF0E8)
+val CanteenSuccess = Color(0xFF16A34A)
+val CanteenError = Color(0xFFDC2626)
+val CanteenDisabled = Color(0xFFB8B2AE)
+val CanteenCancelled = CanteenDisabled
 
 /**
  * 每端的完整品牌色，而不只是一个 primary。
@@ -26,12 +37,12 @@ internal data class RolePalette(
 internal val StudentPalette = RolePalette(
     primary = StudentPrimary,
     primaryDark = Color(0xFFFFB08A),
-    primaryContainer = Color(0xFFFFE7DB),
+    primaryContainer = CanteenLightOrange,
     primaryContainerDark = Color(0xFF5B2412),
     secondary = Color(0xFFFF8A3D),
-    secondaryContainer = Color(0xFFFFF0E6),
+    secondaryContainer = CanteenLightOrange,
     background = Color(0xFFFFF9F5),
-    surfaceVariant = Color(0xFFFFEDE4)
+    surfaceVariant = CanteenLightOrange
 )
 
 internal val MerchantPalette = RolePalette(
