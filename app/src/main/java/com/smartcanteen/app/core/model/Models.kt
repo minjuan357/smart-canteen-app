@@ -151,6 +151,65 @@ data class WalletRecordVO(
 
 data class WalletTopUpDTO(val amount: Double)
 
+// ==================== 优惠券 ====================
+
+/** 优惠券 VO：领券中心与我的券通用，used 为 null 表示领券中心 */
+data class CouponVO(
+    val id: Long? = null,
+    val name: String? = null,
+    val threshold: Double? = null,
+    val amount: Double? = null,
+    val stock: Int? = null,
+    val expireTime: String? = null,
+    val status: Int? = null,
+    val used: Int? = null
+)
+
+// ==================== 投诉 / 消息（学生端真实接口） ====================
+
+/** 学生投诉工单：后端 /api/complaint/mine 返回 Map，字段已按驼峰映射。 */
+data class ComplaintVO(
+    val id: Long? = null,
+    val orderId: Long? = null,
+    val orderNo: String? = null,
+    val studentUserId: Long? = null,
+    val stallId: Long? = null,
+    val stallName: String? = null,
+    /** 1菜品质量 2漏发缺件 3配送问题 4服务态度 */
+    val type: Int? = null,
+    val content: String? = null,
+    /** 0待处理 1商家已回应 2管理员已裁定 */
+    val status: Int? = null,
+    val escalated: Int? = null,
+    val reply: String? = null,
+    val replyTime: Any? = null,
+    val verdict: String? = null,
+    /** 1成立 0不成立 */
+    val result: Int? = null,
+    val refundAmount: Double? = null,
+    val adminId: Long? = null,
+    val createTime: Any? = null,
+    val updateTime: Any? = null
+)
+
+/** 投诉发起请求：后端要求 orderId + type(1-4) + content(5-300字)。 */
+data class ComplaintCreateDTO(
+    val orderId: Long,
+    val type: Int,
+    val content: String
+)
+
+/** 站内消息：SysMessage 实体，type 0系统 1订单 2入驻 3投诉 4配送。 */
+data class MessageVO(
+    val id: Long? = null,
+    val userId: Long? = null,
+    val title: String? = null,
+    val content: String? = null,
+    val type: Int? = null,
+    val isRead: Int? = null,
+    val createTime: Any? = null
+)
+
 // ==================== 校园配送员（勤工助学，原"骑手"） ====================
 
 /** 配送员档案 VO（管理端列表 / 配送员端 /me 通用） */
