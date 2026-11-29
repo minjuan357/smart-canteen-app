@@ -18,17 +18,20 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.smartcanteen.app.core.network.AppContainer
 import com.smartcanteen.app.feature.common.EmptyStateCard
+import com.smartcanteen.app.feature.merchant.MerchantRealDataScreen
 import com.smartcanteen.app.feature.merchant.board.MerchantKitchenBoardScreen
 import com.smartcanteen.app.feature.merchant.dish.MerchantDishScreen
 import com.smartcanteen.app.feature.merchant.stats.MerchantSalesScreen
 import com.smartcanteen.app.theme.RoleTheme
 
-private val merchantTabs = listOf("看板", "菜品", "统计", "我的")
+private val merchantTabs = listOf("看板", "菜品", "统计", "真实接口", "我的")
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MerchantScaffold(
+    container: AppContainer,
     initialTab: Int = 1,
     onLogout: () -> Unit
 ) {
@@ -80,6 +83,13 @@ fun MerchantScaffold(
                         .padding(padding)
                 )
 
+                3 -> MerchantRealDataScreen(
+                    container = container,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(padding)
+                )
+
                 else -> Column(
                     modifier = Modifier
                         .fillMaxSize()
@@ -89,7 +99,7 @@ fun MerchantScaffold(
                 ) {
                     EmptyStateCard(
                         title = "${merchantTabs[selected]}将在下一提交完成",
-                        description = "当前优先完成菜品管理主线，便于逐页验收。"
+                        description = "演示数据占位；当前可使用「真实接口」页查看后端菜品。"
                     )
                 }
             }

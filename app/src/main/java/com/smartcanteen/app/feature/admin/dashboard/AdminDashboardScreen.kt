@@ -48,7 +48,7 @@ fun AdminDashboardScreen(
     ) {
         SectionHeader(
             title = "全局运营总览",
-            subtitle = "智慧校园食堂实时经营与风险概览"
+            subtitle = "演示数据 · 智慧校园食堂实时经营与风险概览"
         )
 
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {

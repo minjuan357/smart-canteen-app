@@ -53,7 +53,7 @@ fun MerchantSalesScreen(
     ) {
         SectionHeader(
             title = "经营统计",
-            subtitle = "用趋势和排行快速掌握近期经营情况"
+            subtitle = "演示数据 · 用趋势和排行快速掌握近期经营情况"
         )
 
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

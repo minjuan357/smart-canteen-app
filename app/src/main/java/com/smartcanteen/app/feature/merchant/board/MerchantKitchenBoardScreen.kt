@@ -47,7 +47,7 @@ fun MerchantKitchenBoardScreen(
     ) {
         SectionHeader(
             title = "出餐看板",
-            subtitle = "出餐后进入待取餐，学生到店后完成核销"
+            subtitle = "演示数据 · 出餐后进入待取餐，学生到店后完成核销"
         )
 
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {

@@ -54,7 +54,7 @@ fun AdminComplaintScreen(
     ) {
         SectionHeader(
             title = "投诉处理",
-            subtitle = "优先处理高风险投诉，并记录升级与解决状态"
+            subtitle = "演示数据 · 优先处理高风险投诉，并记录升级与解决状态"
         )
 
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {

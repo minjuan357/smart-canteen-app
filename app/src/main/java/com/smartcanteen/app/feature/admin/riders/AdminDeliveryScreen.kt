@@ -57,7 +57,7 @@ fun AdminDeliveryScreen(
     ) {
         SectionHeader(
             title = "配送调度",
-            subtitle = "兜底指派待分配订单，并在送达后结算跑腿费"
+            subtitle = "演示数据 · 兜底指派待分配订单，并在送达后结算跑腿费"
         )
 
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {

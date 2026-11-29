@@ -54,7 +54,7 @@ fun AdminStallScreen(
     ) {
         SectionHeader(
             title = "档口审核",
-            subtitle = "核对经营信息，决定是否允许档口上线"
+            subtitle = "演示数据 · 核对经营信息，决定是否允许档口上线"
         )
 
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {

@@ -54,7 +54,7 @@ fun AdminUserScreen(
     ) {
         SectionHeader(
             title = "用户管理",
-            subtitle = "搜索账号、筛选角色并控制账号是否可登录"
+            subtitle = "演示数据 · 搜索账号、筛选角色并控制账号是否可登录"
         )
 
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
